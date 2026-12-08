@@ -45,3 +45,7 @@ pinvoyager.com {
 www.pinvoyager.com {
     redir https://pinvoyager.com{uri} permanent
 }
+
+youdo.onebighead.com {
+	reverse_proxy youdo:8080
+}
