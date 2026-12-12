@@ -82,5 +82,5 @@ REMOTE
 
 Verify the changed route over HTTPS. For YouDo, once the application is deployed
 on `web` under the alias `youdo` and DNS points to the VM, use
-`curl -fsS https://youdo.onebighead.com/ready`. The Azure DNS zone
-`onebighead.com` points its `youdo` CNAME at `shell.betaporter.dev`.
+`curl -fsS https://getyoudo.com/ready`. The Azure DNS apex A record for
+`getyoudo.com` is an alias to the VM’s `shell-ip` public IP resource.
