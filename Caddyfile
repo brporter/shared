@@ -49,3 +49,7 @@ www.pinvoyager.com {
 getyoudo.com {
 	reverse_proxy youdo:8080
 }
+
+www.getyoudo.com {
+	redir https://getyoudo.com{uri} permanent
+}
