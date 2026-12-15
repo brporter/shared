@@ -84,3 +84,24 @@ Verify the changed route over HTTPS. For YouDo, once the application is deployed
 on `web` under the alias `youdo` and DNS points to the VM, use
 `curl -fsS https://getyoudo.com/ready`. The Azure DNS apex A record for
 `getyoudo.com` is an alias to the VM’s `shell-ip` public IP resource.
+
+## YouDo development tunnels
+
+Azure DNS points `local.getyoudo.com` at this VM, and Caddy manages the public
+certificate. The Caddyfile maps the first path segment to
+`/run/youdo-tunnels/<developer>/app.sock` and strips that segment before
+forwarding. The association file at the domain root identifies the signed
+YouDo iOS app independently of which tunnels are connected.
+
+Install [youdo-tunnels.conf](youdo-tunnels.conf) on a new VM:
+
+```sh
+sudo install -m 0644 youdo-tunnels.conf /etc/tmpfiles.d/youdo-tunnels.conf
+sudo systemd-tmpfiles --create /etc/tmpfiles.d/youdo-tunnels.conf
+```
+
+To onboard another developer, give them a VM login and add a directory entry
+owned by that login with mode `0700`. Apply the updated file with
+`systemd-tmpfiles --create`. Developers can then create their own SSH reverse
+socket. Caddy uses the same rule for every developer, so it needs no reload.
+Register that developer’s complete return URLs with the sign-in providers.

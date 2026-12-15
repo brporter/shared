@@ -47,9 +47,39 @@ www.pinvoyager.com {
 }
 
 getyoudo.com {
-	reverse_proxy youdo:8080
+	@telemetry path /admin/telemetry /admin/telemetry/*
+	handle @telemetry {
+		reverse_proxy youdo-dashboard-gate:8080
+	}
+	handle {
+		reverse_proxy youdo:8080
+	}
 }
 
 www.getyoudo.com {
 	redir https://getyoudo.com{uri} permanent
+}
+
+local.getyoudo.com {
+	handle /.well-known/apple-app-site-association {
+		header Content-Type application/json
+		respond `{"webcredentials":{"apps":["HKZTL8G4EG.com.getyoudo.ios"]}}` 200
+	}
+
+	@developerRoot path_regexp ^/[a-z][a-z0-9-]{0,31}$
+	redir @developerRoot {path}/{?query} 308
+
+	@tunnel path_regexp developer ^/([a-z][a-z0-9-]{0,31})/
+	handle @tunnel {
+		uri strip_prefix /{re.developer.1}
+		reverse_proxy unix//run/youdo-tunnels/{re.developer.1}/app.sock
+	}
+
+	handle {
+		respond "Open your YouDo development path." 404
+	}
+
+	handle_errors 502 503 504 {
+		respond "The YouDo development tunnel is offline. Start the local backend and reconnect the tunnel." 503
+	}
 }
