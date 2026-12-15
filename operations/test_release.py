@@ -63,3 +63,41 @@ class Releases(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     r.reconcile()
             self.assertEqual(change.call_count, 1)
+
+    def test_manifest_history_and_drift(self):
+        # Use a real Git merge so a workflow or docs change on top cannot mask a release.
+        import subprocess
+        from io import BytesIO
+        import shutil
+        with tempfile.TemporaryDirectory() as d:
+            state = Path(d)
+            checkout = state / 'source'
+            checkout.mkdir()
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=checkout, text=True).strip()
+            git('init', '-q', '-b', 'main')
+            git('config', 'user.name', 'Test')
+            git('config', 'user.email', 'test@example.org')
+            git('commit', '-q', '--allow-empty', '-m', 'initial')
+            git('switch', '-q', '-c', 'promotion')
+            for name in ('images.json', 'inventory.json', 'Caddyfile'):
+                shutil.copy(r.ROOT / name, checkout)
+            git('add', '.')
+            git('commit', '-qm', 'release')
+            git('switch', '-q', 'main')
+            git('merge', '-q', '--no-ff', '-m', 'merge release', 'promotion')
+            sha = git('rev-parse', 'HEAD')
+            git('commit', '-q', '--allow-empty', '-m', 'unrelated')
+            api = [dict(merged_at='today', merge_commit_sha=sha,
+                        base=dict(ref='main', repo=dict(full_name=r.REPO)))]
+            real = r.run
+            def local(*args, **kwargs):
+                return real(*(str(checkout) if arg.startswith('https://') else arg for arg in args),
+                            cwd=state, **kwargs)
+            with patch.object(r, 'STATE', state), patch.object(r, 'run', local), \
+                    patch.object(r, 'urlopen', return_value=BytesIO(json.dumps(api).encode())):
+                self.assertEqual(r.candidate(), (sha, self.old))
+                (state/'applied').write_text(sha)
+                self.assertIsNone(r.candidate())
+                with patch.object(r, 'ROOT', state), self.assertRaisesRegex(RuntimeError, 'infrastructure'):
+                    r.candidate()
