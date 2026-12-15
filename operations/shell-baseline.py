@@ -59,6 +59,7 @@ def get_sample(row):
         sample = {
             "project": project,
             "service": service,
+            "container_id": container[:12],
             "restarts": int(restarts),
             "memory_current": int((group / "memory.current").read_text()),
             "memory_peak": int((group / "memory.peak").read_text()),

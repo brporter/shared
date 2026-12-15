@@ -38,24 +38,44 @@ def deltas(history):
         yield seconds, prior, current
 
 
+def events(history):
+    # CPU needs an uninterrupted process interval. Event counters can survive
+    # a sampling gap. Docker counts restarts per container, cgroups count
+    # OOM kills per lifetime. Count only increases after the first sample.
+    kills = restarts = changes = 0
+    for (before, prior), (after, current) in zip(history, history[1:]):
+        old_id, new_id = prior.get("container_id"), current.get("container_id")
+        replaced = bool(old_id and new_id and old_id != new_id)
+        reboot = after.get("host_uptime_seconds", float("inf")) < before.get("host_uptime_seconds", 0)
+        changed = replaced or reboot or prior["started_ticks"] != current["started_ticks"]
+        changes += int(changed)
+        delta = current["restarts"] - prior["restarts"]
+        restarts += current["restarts"] if replaced or delta < 0 else delta
+        count = current["memory_events"].get("oom_kill", 0)
+        previous = prior["memory_events"].get("oom_kill", 0)
+        kills += count if changed or count < previous else count - previous
+    return {
+        "observed_oom_kills": kills if len(history) > 1 else None,
+        "observed_restarts": restarts if len(history) > 1 else None,
+        "process_changes": changes,
+    }
+
+
 def service_summary(history):
     last_sample, latest = history[-1]
     cores = []
-    oom = 0
     for elapsed, prior, current in deltas(history):
         cpu = current["cpu"]["usage_usec"] - prior["cpu"]["usage_usec"]
         if cpu < 0:
             continue
         cores.append(cpu / (elapsed * 1_000_000))
-        oom += max(0, current["memory_events"].get("oom_kill", 0)
-                   - prior["memory_events"].get("oom_kill", 0))
     return {
         "sample_utc": last_sample["utc"],
         "samples": len(history),
         "median_cpu_cores": round(median(cores), 4) if cores else None,
         "peak_charged_mib": round(max(usage["memory_peak"] for _, usage in history) / MIB, 1),
         "last_working_mib": round(max(0, latest["memory_current"] - latest["inactive_file"]) / MIB, 1),
-        "observed_oom_kills": oom if cores else None,
+        **events(history),
         "last_restart_count": latest["restarts"],
     }
 
