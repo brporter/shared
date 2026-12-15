@@ -1,17 +1,11 @@
 #!/usr/bin/env python3
 """Check the single-replica VM deployment without printing private configuration."""
 import json
+import release
 import subprocess
+from pathlib import Path
 
-PROJECTS = {
-    "shared": ("caddy", "watchtower", "collector", "container-metrics", "prometheus", "tempo", "grafana"),
-    "phosphor": ("relay", "postgres", "redis"),
-    "onebighead": ("app", "postgres"),
-    "pinvoyager": ("api", "frontend", "db"),
-    "youdo": ("app", "db"),
-    "ragbrai": ("ragbrai",),
-    "bryanporter": ("bryanporter",),
-}
+PROJECTS = json.loads((Path(__file__).resolve().parents[1] / "inventory.json").read_text())
 
 
 def docker(*args, cwd=None):
@@ -32,15 +26,14 @@ def verify(project, service, expected):
     if state["OOMKilled"] or info["RestartCount"]:
         problems.append("OOM or restart")
     if expected is None:
-        if (project, service) != ("phosphor", "redis"):
+        if service not in PROJECTS[project].get("unmanaged", []):
             problems.append("service missing from Compose")
         return problems
     image = expected["image"]
     if info["Image"] != docker("image", "inspect", "--format", "{{.Id}}", image):
         problems.append("image mismatch")
-    if service in ("app", "api", "frontend", "relay", "bryanporter", "ragbrai"):
-        if "@sha256:" not in image or config["Labels"].get("com.centurylinklabs.watchtower.enable") != "false":
-            problems.append("release pin or Watchtower opt-out")
+    if "@sha256:" not in image:
+        problems.append("missing digest")
     log = info["HostConfig"]["LogConfig"]
     wanted = expected["logging"]
     if log["Type"] != wanted["driver"] or any(
@@ -56,7 +49,15 @@ def verify(project, service, expected):
 
 def main():
     failed = False
-    for project, services in PROJECTS.items():
+    selection = release.pins((release.ROOT / "images.json").read_text())
+    if docker("image", "ls", "--format", "{{.Repository}}").count("watchtower"):
+        print("Unexpected Watchtower image")
+        failed = True
+    for project, spec in PROJECTS.items():
+        if "images" in spec and (Path("/opt") / project / "docker-compose.yml").read_text() != release.render(project, selection):
+            print(f"{project} Compose drift")
+            failed = True
+        services = spec["services"] + spec.get("unmanaged", [])
         config = json.loads(docker("compose", "config",
                                    "--format", "json", cwd="/opt/" + project))
         for service in services:

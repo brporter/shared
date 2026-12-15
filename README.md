@@ -1,57 +1,82 @@
-# Shared VM infrastructure
+# Shell production
 
-This repository tracks the Caddy reverse proxy, Watchtower and [observability stack](telemetry/README.md) on
-`shell.betaporter.dev`. The stack runs from `/opt/shared` and connects Caddy to
-application containers over the external Docker network named `web`.
+This repository owns production on shell.betaporter.dev. Application CI publishes
+Linux amd64 candidates. Only a merged pull request selecting immutable image
+digests in [images.json](images.json) promotes application versions.
 
-## How the Caddyfile gets to the VM
+## Promote an application
 
-The shared Caddyfile is deployed manually. The VM has a root-owned
-`/opt/shared/Caddyfile` and no Git checkout under `/opt/shared`. Docker mounts
-that host file read-only at `/etc/caddy/Caddyfile` in `shared-caddy-1`. On
-December 7, 2026, the VM copies of `Caddyfile` and `docker-compose.yml` both
-matched the local repository byte for byte. [Compose configuration](docker-compose.yml)
+1. Select the successful application build. Copy its full GHCR reference from
+   the workflow summary. Check the commit and any schema or data migration.
+2. Change the intended value in images.json on a branch. Keep the release PR
+   separate from infrastructure edits. Include the build link, compatibility
+   check and rollback digest. Run `bash operations/check.sh`.
+3. Merge the PR to main after **Validate Shell** passes. Closing without merging
+   has no effect. The VM checks main every 90 seconds. It verifies that the
+   most recent first-parent commit affecting images.json is a merged PR to
+   this repository. No Actions runner has production credentials.
+4. Check `sudo journalctl -u shell-release.service -n 60` on the VM.
+   Confirm the applied commit in `/var/lib/shell-release/applied` and verify
+   the affected user path. A green GitHub check validates the configuration.
+   The VM records the deployment outcome separately.
 
-The VM's sudo journal records the Pinvoyager route deployment on October 12,
-2026 at 00:55 UTC. The operator validated a staged copy, backed up the live file
-to `/opt/shared/Caddyfile.before-pinvoyager`, wrote the staged contents into the
-live file, then validated and reloaded Caddy in the running container. Caddy's
-log records a successful configuration load.
+The VM converges to the latest merged manifest. Rapid merges can skip intermediate
+versions. A host lock serializes releases. The installer uses root-owned templates,
+pulls only changed digests, recreates one service at a time without dependencies,
+verifies the image ID and probes HTTPS. Brief interruptions are possible.
+PostgreSQL, volumes, Caddy and observability stay independent. The three
+`shell-release/` pins are existing local archives. Preserve those images for
+rollback and replace them with GHCR digests on their next release.
 
-## Production releases
+## Failure and rollback
 
-The VM uses digest pins and disables Watchtower for application and static
-site containers. A push to a registry alone does not change those containers.
-See [recovery](operations/RECOVERY.md) and [rollout status](operations/SHELL-EFFICIENCY-STATUS.md).
-From the project directory, set the reviewed image digest and Watchtower
-opt-out in the protected environment file. Run the release helper under
-sudo. Start Shared before the applications so their private ingestion networks exist.
-For an image transferred via `docker load`, pass `--local` before the service
-name. Verify the archive checksum and local digest first. Retain a copy of
-each locally loaded archive outside the VM.
+Only promote versions compatible with the previous schema. Back up state and
+complete required manual migrations first. A failed start or probe attempts
+to restore that service's previous image. Already successful services remain
+updated. No schema or volume is rolled back. Merge a PR restoring compatible
+pins to reverse a release. If a pull or restart fails, inspect the journal,
+fix the cause and merge corrected pins. To retry the same approved commit
+after repair, remove `/var/lib/shell-release/failed` and start
+`shell-release.service`. Stop the timer before manual recovery and confirm the
+oneshot has finished. See [recovery](operations/RECOVERY.md).
 
-Run `ssh shell.betaporter.dev 'sudo -n python3 -' < operations/verify-shell.py`
-from this checkout to verify running images, log limits, health checks and
-release labels. Then exercise the public routes for the affected services.
-Run `deploy/check-web.sh` in Pinvoyager to verify the HTML and a referenced
-JavaScript asset after publishing the frontend.
+## Ownership and installation
 
-## GitHub Actions and Watchtower
+- [inventory.json](inventory.json) lists projects, probes, private receivers,
+  image repositories and databases. Phosphor Redis is observed separately.
+- [applications](applications) contains the production Compose templates.
+  Each project keeps its existing directory, networks and volumes. Install
+  protected environment files under `/opt/PROJECT/.env` with mode 0600.
+- [Telemetry](telemetry/README.md) owns the single collector, dashboards,
+  shared data sources and local alerts. Dashboard UIDs stay stable across folders.
+- [Caddyfile](Caddyfile) owns all production routes. App repos own local
+  Compose, application code, migration tooling, instrumentation and image builds.
 
-- The GitHub API reported zero workflows and zero workflow runs for
-  `brporter/shared`. The VM inspection found no matching Actions runner
-  service or scheduled Caddyfile deployment. [Shared repository Actions](https://github.com/brporter/shared/actions)
-- Pinvoyager and OneBigHead each have a **Deploy to Production** workflow that
-  builds and publishes application images to GitHub Container Registry.
-  Watchtower polls every five minutes and updates containers that opt in.
-  The workflows publish images. The Caddyfile is deployed through the host bind
-  mount. [Pinvoyager workflow](https://github.com/brporter/pinvoyager/actions/workflows/deploy.yml) · [OneBigHead workflow](https://github.com/brporter/onebighead/actions/workflows/deploy.yml)
+From a reviewed checkout install Caddyfile, docker-compose.yml, inventory.json,
+applications, operations and telemetry under /opt/shared as root. Preserve
+secrets, container-stats and volumes. On first setup initialize /opt/shared/images.json
+with the actual running pins. This file tracks verified state on the VM.
+Never overwrite it with a candidate during a configuration update. Install the
+platform first. For each project, render its stack from the installed files,
+then validate with its own environment. For example, as root:
 
-A GitHub Actions workflow for this repository could run the file deployment
-below with OpenSSH. A manually triggered job can validate the checked-out file,
-stage it on the VM, and invoke a VM-side deploy command that backs up the live
-file and reloads Caddy. It would need an SSH identity authorized for that
-command and a pinned VM host key.
+```sh
+cd /opt/shared
+python3 operations/release.py --render youdo > /opt/youdo/docker-compose.yml
+docker compose -f /opt/youdo/docker-compose.yml config -q
+install -m 0644 operations/shell-release.{timer,service} /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now shell-release.timer
+systemctl start shell-release.service
+```
+
+The VM needs Python 3.12, Git, Docker Compose, public GitHub access and read
+access to the packages. The bare fetch never checks out remote scripts.
+Configuration drift blocks promotion and raises a local alert. Install reviewed
+infrastructure changes explicitly, reload affected services and run both
+[verification scripts](telemetry/README.md). The release timer checks rendered
+stacks and running images, and publishes its status to Prometheus. No
+external notification channel is configured.
 
 ## Deploy a Caddyfile update
 

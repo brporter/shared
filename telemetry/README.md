@@ -31,7 +31,7 @@ restoring the public route. Keep recovery credentials out of shell history.
 
 ## Production deployment
 
-Install docker-compose.yml, Caddyfile and this directory under /opt/shared.
+Install inventory.json, docker-compose.yml, Caddyfile and this directory under /opt/shared.
 Use root-owned files and preserve the existing protected environment and
 volumes. Reserve 172.31.241.0/25 for the internal bridges. The external
 Docker network web must exist. Start Shared before deploying producers.
@@ -61,11 +61,11 @@ is mounted into the metrics exporter. Prometheus keeps up to seven days
 or 1 GB, and Tempo keeps 24 hours. Local alert rules have no external
 notification channel.
 
-Allow two minutes after startup. From the Shared checkout run both checks.
+Allow two minutes after startup. Run both installed checks.
 
 ```sh
-ssh shell.betaporter.dev 'sudo -n python3 -' < operations/verify-shell.py
-ssh shell.betaporter.dev 'sudo -n python3 -' < operations/verify-telemetry.py
+ssh shell.betaporter.dev 'sudo -n python3 /opt/shared/operations/verify-shell.py'
+ssh shell.betaporter.dev 'sudo -n python3 /opt/shared/operations/verify-telemetry.py'
 ```
 
 Check a fresh browser sign-in, the overview links and a recent YouDo

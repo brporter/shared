@@ -1,0 +1,121 @@
+{
+  "shared": {
+    "services": [
+      "caddy",
+      "collector",
+      "container-metrics",
+      "grafana",
+      "prometheus",
+      "tempo"
+    ],
+    "jobs": [
+      "collector",
+      "container-metrics",
+      "prometheus",
+      "tempo",
+      "caddy"
+    ],
+    "dashboards": [
+      "overview",
+      "system",
+      "edge"
+    ]
+  },
+  "youdo": {
+    "services": [
+      "app",
+      "db"
+    ],
+    "images": {
+      "app": {
+        "repository": "ghcr.io/brporter/youdo",
+        "probe": "https://getyoudo.com/ready"
+      }
+    },
+    "database": "db",
+    "network": "shell-youdo",
+    "receiver": "172.31.241.2",
+    "port": 8889
+  },
+  "onebighead": {
+    "services": [
+      "app",
+      "postgres"
+    ],
+    "images": {
+      "app": {
+        "repository": "ghcr.io/brporter/onebighead",
+        "probe": "https://onebighead.com/health",
+        "archive": "shell-release/onebighead@sha256:d722e692ef4022e2362704ca08aebf34db39366b20d58cd1396f8349ec601abb"
+      }
+    },
+    "database": "postgres",
+    "network": "shell-onebighead",
+    "receiver": "172.31.241.18",
+    "port": 8890
+  },
+  "pinvoyager": {
+    "services": [
+      "api",
+      "frontend",
+      "db"
+    ],
+    "images": {
+      "api": {
+        "repository": "ghcr.io/brporter/pinvoyager-api",
+        "probe": "https://pinvoyager.com/ready",
+        "archive": "shell-release/pinvoyager-api@sha256:017af3443f44023a9c20969b9c8e6231c276e1989bab3459151c62a9ff5d324f"
+      },
+      "frontend": {
+        "repository": "ghcr.io/brporter/pinvoyager-web",
+        "probe": "https://pinvoyager.com/",
+        "archive": "shell-release/pinvoyager-web@sha256:d5395f399ad3ec147b683a4f709f7e3f09204c94905f14e4be4c17967d15be3c"
+      }
+    },
+    "database": "db",
+    "network": "shell-pinvoyager",
+    "receiver": "172.31.241.34",
+    "port": 8891
+  },
+  "phosphor": {
+    "services": [
+      "relay",
+      "postgres"
+    ],
+    "images": {
+      "relay": {
+        "repository": "ghcr.io/brporter/phosphor-relay",
+        "probe": "https://phosphor.betaporter.dev/"
+      }
+    },
+    "database": "postgres",
+    "network": "shell-phosphor",
+    "receiver": "172.31.241.50",
+    "port": 8892,
+    "unmanaged": [
+      "redis"
+    ]
+  },
+  "bryanporter": {
+    "services": [
+      "bryanporter"
+    ],
+    "images": {
+      "bryanporter": {
+        "repository": "ghcr.io/brporter/bryanporter",
+        "probe": "https://bryanporter.com/"
+      }
+    }
+  },
+  "ragbrai": {
+    "services": [
+      "ragbrai"
+    ],
+    "images": {
+      "ragbrai": {
+        "repository": "ghcr.io/brporter/ragbrai",
+        "probe": "https://bryanporter.com/ragbrai/data/ragbrai.json"
+      }
+    }
+  }
+}

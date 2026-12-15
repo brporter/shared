@@ -1,0 +1,15 @@
+[Unit]
+Description=Apply approved Shell image digests
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+StateDirectory=shell-release
+StateDirectoryMode=0700
+Environment=GIT_TERMINAL_PROMPT=0
+ExecStart=/bin/bash /opt/shared/operations/reconcile.sh
+TimeoutStartSec=45min
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes

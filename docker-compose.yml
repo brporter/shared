@@ -9,7 +9,7 @@ x-log: &bounded
 services:
   caddy:
     logging: *bounded
-    image: caddy:2-alpine
+    image: caddy:2-alpine@sha256:5f5c8640aae01df9654968d946d8f1a56c497f1dd5c5cda4cf95ab7c14d58648
     restart: unless-stopped
     ports:
       - "80:80"
@@ -26,13 +26,6 @@ services:
       edge:
         ipv4_address: 172.31.241.114
 
-  watchtower:
-    logging: *bounded
-    image: nickfedor/watchtower
-    restart: unless-stopped
-    command: --label-enable --interval 300 --cleanup
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
 
 networks:
   web:

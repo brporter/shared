@@ -40,9 +40,10 @@ class SamplingTests(unittest.TestCase):
 
 class DashboardTests(unittest.TestCase):
     def test_provisioning_links_and_data_sources(self):
-        dashboards = [json.loads(p.read_text()) for p in (ROOT / "grafana/dashboards").glob("*.json")]
-        expected = {"shell-" + key for key in ("overview", "youdo", "onebighead", "phosphor",
-                                              "pinvoyager", "system", "edge")}
+        dashboards = [json.loads(p.read_text()) for p in (ROOT / "grafana/dashboards").rglob("*.json")]
+        keys = sampler.PROJECTS["shared"]["dashboards"] + [k for k,v in sampler.PROJECTS.items() if "receiver" in v]
+        expected = {"shell-" + key for key in keys}
+        self.assertEqual(len(dashboards), len(expected))
         self.assertEqual({d["uid"] for d in dashboards}, expected)
         for d in dashboards:
             self.assertEqual({link["url"].split("/")[2] for link in d["links"]}, expected - {d["uid"]})

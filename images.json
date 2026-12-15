@@ -1,0 +1,9 @@
+{
+  "youdo.app": "ghcr.io/brporter/youdo@sha256:7905f8ef0bf6dae97959f03ada992334e82c022ebb2d70058f47489825608c01",
+  "onebighead.app": "shell-release/onebighead@sha256:d722e692ef4022e2362704ca08aebf34db39366b20d58cd1396f8349ec601abb",
+  "pinvoyager.api": "shell-release/pinvoyager-api@sha256:017af3443f44023a9c20969b9c8e6231c276e1989bab3459151c62a9ff5d324f",
+  "pinvoyager.frontend": "shell-release/pinvoyager-web@sha256:d5395f399ad3ec147b683a4f709f7e3f09204c94905f14e4be4c17967d15be3c",
+  "phosphor.relay": "ghcr.io/brporter/phosphor-relay@sha256:771f55553783673fa393e7b75c692fb09d51d97b3d65c0bdef235a8407da7f54",
+  "bryanporter.bryanporter": "ghcr.io/brporter/bryanporter@sha256:07ce0a8dd03bf3943bdf9e8f7eade8128111e98128686e217db8c7c25a5d7d25",
+  "ragbrai.ragbrai": "ghcr.io/brporter/ragbrai@sha256:6483a87d3b969ea5eb5935a632697102b02df41550dc2e892eb82a3c735c35b7"
+}

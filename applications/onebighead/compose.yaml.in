@@ -1,0 +1,57 @@
+name: onebighead
+x-log: &bounded
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "2"
+
+services:
+  app:
+    # Allow the host its full 30-second drain deadline and time to exit.
+    stop_grace_period: 45s
+    logging: *bounded
+    image: {{onebighead.app}}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      OpenTelemetry__MetricsOtlpEndpoint: http://shell-collector:4318/v1/metrics
+      OTEL_METRIC_EXPORT_INTERVAL: "15000"
+      ASPNETCORE_ENVIRONMENT: Production
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      default: {}
+      ingest: {}
+      web:
+        aliases: [onebighead]
+
+  postgres:
+    logging: *bounded
+    image: postgres:17@sha256:0af65001d05296a2ead57ac4a6412433d8913d1bb5d0c88435a7d1e1ee5cb04b
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: onebighead
+      POSTGRES_USER: onebighead
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U onebighead -d onebighead"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+      start_interval: 5s
+    networks:
+      default: {}
+
+volumes:
+  pgdata:
+
+networks:
+  ingest:
+    external: true
+    name: shell-onebighead
+  web:
+    external: true

@@ -36,3 +36,37 @@ groups:
           severity: warning
         annotations:
           summary: A Compose container has stopped or failed its health check
+      - alert: ShellCollectorDataLoss
+        expr: sum by (__name__, receiver, exporter) (increase({job="collector",__name__=~"otelcol_(receiver_(refused|failed)|exporter_(send_failed|enqueue_failed)|processor_dropped)_(metric_points|spans)"}[5m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: Collector refused, dropped or failed to send telemetry
+      - alert: ShellCollectorMemoryPressure
+        expr: otelcol_process_memory_rss{job="collector"} > 300 * 1024 * 1024
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Collector RSS exceeded 300 MiB
+      - alert: ShellApplicationSilent
+        expr: up{job=~"youdo|onebighead|pinvoyager|phosphor"} == 1 unless on(job) scrape_samples_scraped > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'No application samples for {{ $labels.job }}'
+      - alert: ShellApplicationSeriesBudget
+        expr: scrape_samples_scraped{job=~"youdo|onebighead|pinvoyager|phosphor"} > 7500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'More than 7500 series from {{ $labels.job }}'
+      - alert: ShellReleaseFailed
+        expr: absent(shell_release_ok) or shell_release_ok == 0 or time() - shell_release_checked_seconds > 900
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Check the shell-release service journal for drift or deployment failures

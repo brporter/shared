@@ -1,0 +1,19 @@
+name: bryanporter
+x-log: &bounded
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "2"
+
+services:
+  bryanporter:
+    logging: *bounded
+    image: {{bryanporter.bryanporter}}
+    restart: unless-stopped
+    networks:
+      web:
+        aliases: [bryanporter]
+
+networks:
+  web:
+    external: true

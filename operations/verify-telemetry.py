@@ -21,7 +21,11 @@ def query(expr):
 
 
 targets = get("targets")["activeTargets"]
-if len(targets) != 9 or not all(x["health"] == "up" for x in targets):
+root = Path(__file__).resolve().parents[1]
+inventory = json.loads((root / "inventory.json").read_text())
+apps = [k for k,v in inventory.items() if "receiver" in v]
+jobs = inventory["shared"]["jobs"] + apps
+if sorted(x["labels"]["job"] for x in targets) != sorted(jobs) or not all(x["health"] == "up" for x in targets):
     raise SystemExit("Missing or unhealthy Prometheus target")
 for metric in ("youdo_telemetry_heartbeat_seconds", "http_server_request_duration_seconds_count",
                "pinvoyager_photos_pending", "phosphor_machines", "shell_container_running",
@@ -31,9 +35,10 @@ for metric in ("youdo_telemetry_heartbeat_seconds", "http_server_request_duratio
 if not query("time() - shell_sample_timestamp_seconds < 60"):
     raise SystemExit("Host metrics are stale")
 
-dashboards = list(Path("/opt/shared/telemetry/grafana/dashboards").glob("*.json"))
-if len(dashboards) != 7:
-    raise SystemExit("Expected seven dashboards")
+dashboards = list((root / "telemetry/grafana/dashboards").rglob("*.json"))
+expected = ["shell-" + key for key in apps + inventory["shared"]["dashboards"]]
+if sorted(json.loads(p.read_text())["uid"] for p in dashboards) != sorted(expected):
+    raise SystemExit("Dashboard inventory mismatch")
 for path in sorted(dashboards):
     count = populated = 0
     for panel in json.loads(path.read_text())["panels"]:
@@ -45,7 +50,7 @@ for path in sorted(dashboards):
             try:
                 populated += bool(query(expression))
             except Exception:
-                print(path.stem, panel["title"], target["refId"])
+                print(path.relative_to(root), panel["title"], target["refId"])
                 raise
             count += 1
-    print(f"{path.stem}: {count} valid queries, {populated} with recent activity")
+    print(f"{path.relative_to(root)}: {count} valid queries, {populated} with recent activity")

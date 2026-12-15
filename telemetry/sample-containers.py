@@ -20,7 +20,7 @@ import subprocess
 API_VERSION = "/v1.44"
 PROJECT_LABEL = "com.docker.compose.project"
 SERVICE_LABEL = "com.docker.compose.service"
-PROJECTS = {"youdo", "onebighead", "phosphor", "pinvoyager", "shared", "bryanporter", "ragbrai"}
+PROJECTS = json.loads((Path(__file__).resolve().parents[1] / "inventory.json").read_text())
 SOCKET_TIMEOUT = 4
 NANOSECONDS_PER_SECOND = 1_000_000_000
 PREFIX = "shell_container_"
@@ -197,8 +197,10 @@ def host_metrics():
             yield f'shell_cert_expiry_seconds{{host="{cert.stem}"}} {ssl.cert_time_to_seconds(expiry)}'
         except (OSError, ValueError):
             print("Certificate unavailable", file=sys.stderr)
-    for project, service in (("phosphor", "postgres"), ("onebighead", "postgres"),
-                             ("pinvoyager", "db"), ("youdo", "db")):
+    for project, spec in PROJECTS.items():
+        service = spec.get("database")
+        if not service:
+            continue
         query = ("SELECT numbackends,xact_commit,xact_rollback,deadlocks,blks_hit,blks_read "
                  "FROM pg_stat_database WHERE datname=current_database()")
         try:
