@@ -1,3 +1,5 @@
+> Historical rollout record. For current release and rollback instructions see [Shell production](../README.md). Watchtower has been retired.
+
 # Shell efficiency rollout status
 
 ## Shared telemetry cutover on 15 December 2026

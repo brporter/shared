@@ -1,0 +1,16 @@
+rule_files: [prometheus-rules.yaml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'otelcol_receiver_refused_spans{job="collector",receiver="otlp"}'
+        values: '0+0x5'
+      - series: 'otelcol_receiver_refused_metric_points{job="collector",receiver="otlp"}'
+        values: '0 0 0 0 1 1'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ShellCollectorDataLoss
+        exp_alerts:
+          - exp_labels: {severity: warning, receiver: otlp}
+            exp_annotations:
+              summary: Collector refused, dropped or failed to send telemetry

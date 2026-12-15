@@ -1,0 +1,21 @@
+name: ragbrai
+x-log: &bounded
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "2"
+
+services:
+  ragbrai:
+    logging: *bounded
+    image: {{ragbrai.ragbrai}}
+    restart: unless-stopped
+    volumes:
+      - /opt/ragbrai/photos:/usr/share/nginx/html/photos:ro
+    networks:
+      web:
+        aliases: [ragbrai]
+
+networks:
+  web:
+    external: true
