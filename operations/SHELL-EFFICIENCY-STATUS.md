@@ -1,10 +1,66 @@
 # Shell efficiency rollout status
 
-15 December 2026, UTC. Candidate changes are on local review branches. Production
-inspection used read-only commands. The VM retains its current 2 vCPU plan
-and four independent PostgreSQL clusters. Host-wide metrics use the private
-operator report. Existing YouDo dashboard permissions and storage stay within
-its existing audience.
+## Production rollout on 15 December 2026
+
+The seven project branches were pushed to GitHub. Deployment used targeted
+Compose updates on the VM, independently of merging the branches. The operator
+account has administrative access via sudo. The initial inspection used
+read-only commands by choice.
+
+All seven app and static-site containers use image digests with Watchtower
+disabled. Watchtower still runs with label filtering. No container opts in.
+Retain the previous pins and the transferred image archives for rollback.
+Static sites and Phosphor retain their running image contents because their
+changes affect deployment configuration and CI only. Caddy keeps its existing
+routes and mounts. PostgreSQL remains on four independent clusters.
+
+- The 16:38–16:50 UTC rollout covered all seven Compose projects.
+  All 20 containers were running at verification, with zero restart counts
+  and no OOM flags. The public routes, redirects, dashboard denial,
+  developer tunnel fallback and relay SSH fingerprint passed checks.
+- Pinvoyager runs the API and web pair built from `e02afa5`. Its first
+  production scan inspected 1,924 older paths in four batches, with no
+  locked rechecks, deletions or errors. It finished in 143 ms. All 481
+  photos remained ready. Both application probes run every 60 seconds.
+  The API and frontend were built for Linux amd64 and loaded by digest
+  from the workstation, as was OneBigHead. Use the `--local` release option
+  for these digests. The release-only CLI and authentication tests passed
+  locally, and the hosted API coverage step passed with the pinned Rust
+  toolchain and unchanged 95% minimum.
+- All four encrypted database dumps restored off-host. Public schema table
+  counts and sequence values matched the source. The OneBigHead EF bundle
+  confirmed that the restored schema was current.
+- Pinvoyager writes were stopped for the final dump and media inventory.
+  The restored database matched 481 photos, with all 1,924 original and
+  variant checksums verified. All 2,694 map files passed checksum verification.
+  The Phosphor SSH fingerprint survived deployment. The isolated Redis restore
+  contained five keys. Grafana's SQLite online backup passed its integrity check.
+- OneBigHead runs the Linux x64 image from `9b8d103`. Its host allows 30
+  seconds for graceful shutdown and Docker allows 45. The public metrics
+  endpoint returns 404. One startup probe returned 502 during replacement,
+  then succeeded on retry.
+- YouDo runs the CI image from `72622e3`. Its matching telemetry bundle
+  was verified against the deployed files. All five Prometheus targets
+  reported up. Dashboard denial for anonymous requests returned 401.
+  The optional hidden-tab trial remains off.
+- The journal budget took effect on restart. The journal reported 1,006.8
+  MiB immediately afterward. No explicit vacuum was run. Docker log budgets
+  are 10 MiB × 2 for the general services and 5 MiB × 2 for YouDo telemetry.
+- A separate workstation rehearsal used 50 queued photos with one worker,
+  including a 100 MP JPEG. The measured batch took 28.74 seconds. This does
+  not establish production peak memory or end-to-end upload latency.
+
+Deployment began during the initial sampling period. The pre-release window
+is shorter than seven days. Exclude the deployment interval when comparing
+samples. Continue seven days of observation before any decision on Redis.
+Keep Redis and its data, the existing dashboard and the 2 vCPU VM for now.
+Event counters are lower bounds. A container can disappear between samples.
+Use Docker events and the host journal when investigating a process change.
+
+## Historical review notes
+
+The following sections record the pre-deployment observations and release plan.
+The production record above supersedes their candidate status.
 
 ## Baseline and recovery
 
@@ -56,7 +112,7 @@ memory, restart counts, observed OOM kills, and disk runway. Run
 `python3 operations/capacity-report.py /protected/baseline/*.jsonl` against
 each comparable window.
 
-## Local review branches
+## Review branches
 
 | Repository | Branch |
 | --- | --- |
