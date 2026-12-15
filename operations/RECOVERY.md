@@ -14,6 +14,10 @@ authorized role, database name, `age` recipients file, and a protected
 backup directory. The recipients file contains public encryption keys. Keep
 decryption identities at the recovery destination.
 
+```sh
+bash /path/to/operations/backup-postgres.sh db app_role app_db recipients.txt /protected/backup
+```
+
 The script encrypts a custom-format logical dump and the role definitions
 directly from the containers. Role definitions can include password hashes.
 The script publishes the local backup directory only after both commands

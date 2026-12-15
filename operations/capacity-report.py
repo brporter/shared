@@ -30,7 +30,9 @@ def deltas(history):
         seconds = (time_of(newer) - time_of(older)).total_seconds()
         if not 0 < seconds <= MAX_SAMPLE_GAP:
             continue
-        if (older["host_uptime_seconds"] >= newer["host_uptime_seconds"]
+        before_uptime = older.get("host_uptime_seconds", older.get("boot_time_seconds", 0))
+        after_uptime = newer.get("host_uptime_seconds", newer.get("boot_time_seconds", 0))
+        if (before_uptime >= after_uptime
                 or prior["started_ticks"] != current["started_ticks"]):
             continue
         yield seconds, prior, current
@@ -63,6 +65,7 @@ def summarize(samples, failed):
     days = (time_of(last) - time_of(first)).total_seconds() / 86_400
     free = last["root_available_bytes"]
     consumed = (first["root_available_bytes"] - free) / days if days >= 1 else 0
+    runway = round(max(0, free - 5 * GIB) / consumed, 1) if consumed > 0 else None
     return {
         "start_utc": first["utc"],
         "end_utc": last["utc"],
@@ -72,12 +75,29 @@ def summarize(samples, failed):
         "snapshots_below_768_mib": sum(row["memory_available_bytes"] < 768 * MIB for row in samples),
         "root_free_gib": round(free / GIB, 2),
         "root_free_inodes": last["root_available_inodes"],
-        "days_to_5_gib": round(max(0, free - 5 * GIB) / consumed, 1) if consumed > 0 else None,
+        "days_to_5_gib": runway,
+        "disk_warning": free < 8 * GIB or (runway is not None and runway < 30),
+        "sustained_low_memory": sustained_low_memory(samples),
         "services": {
             f"{project}/{service}": service_summary(history)
             for (project, service), history in group_services(samples).items()
         },
     }
+
+
+def sustained_low_memory(samples):
+    """Require consecutive minute samples spanning at least five minutes."""
+    start = last = None
+    for sample in samples:
+        now = time_of(sample)
+        if sample["memory_available_bytes"] >= GIB or (last and (now - last).total_seconds() > 90):
+            start = None
+        if sample["memory_available_bytes"] < GIB:
+            start = start or now
+            if (now - start).total_seconds() >= 300:
+                return True
+        last = now
+    return False
 
 
 def main():
