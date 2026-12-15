@@ -1,5 +1,12 @@
+x-log: &bounded
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "2"
+
 services:
   caddy:
+    logging: *bounded
     image: caddy:2-alpine
     restart: unless-stopped
     ports:
@@ -14,6 +21,7 @@ services:
       - web
 
   watchtower:
+    logging: *bounded
     image: nickfedor/watchtower
     restart: unless-stopped
     command: --label-enable --interval 300 --cleanup
