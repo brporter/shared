@@ -2,8 +2,14 @@
 # Run from the reviewed VM project directory with its usual Compose options.
 set -euo pipefail
 
+local_image=false
+if [[ ${1:-} == --local ]]; then
+    local_image=true
+    shift
+fi
+
 if [[ $# -lt 4 || $3 != -- ]]; then
-    echo "Usage: $0 SERVICE IMAGE@sha256:DIGEST -- SMOKE_COMMAND [ARG...]" >&2
+    echo "Usage: $0 [--local] SERVICE IMAGE@sha256:DIGEST -- SMOKE_COMMAND [ARG...]" >&2
     exit 2
 fi
 
@@ -32,15 +38,17 @@ if config.get("image") != image or str(labels.get("com.centurylinklabs.watchtowe
     raise SystemExit("Compose must select the reviewed digest and opt this service out of Watchtower.")
 ' "$service" "$expected"
 
-docker compose pull "$service"
-docker compose up -d --no-deps --wait "$service"
+if [[ $local_image == false ]]; then
+    docker compose pull "$service"
+fi
+expected_id=$(docker image inspect --format '{{.Id}}' "$expected")
+docker compose up -d --pull never --no-deps --wait "$service"
 container=$(docker compose ps --status running -q "$service")
 if [[ ! "$container" =~ ^[0-9a-f]{12,64}$ ]]; then
     echo "Expected exactly one running container for $service." >&2
     exit 1
 fi
 actual=$(docker inspect --format '{{.Image}}' "$container")
-expected_id=$(docker image inspect --format '{{.Id}}' "$expected")
 if [[ "$actual" != "$expected_id" ]]; then
     echo "The running container does not use the reviewed image." >&2
     exit 1

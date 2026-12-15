@@ -18,6 +18,25 @@ to `/opt/shared/Caddyfile.before-pinvoyager`, wrote the staged contents into the
 live file, then validated and reloaded Caddy in the running container. Caddy's
 log records a successful configuration load.
 
+## Production releases
+
+The VM uses digest pins and disables Watchtower for application and static
+site containers. A push to a registry alone does not change those containers.
+See [recovery](operations/RECOVERY.md) and [rollout status](operations/SHELL-EFFICIENCY-STATUS.md).
+From the project directory, set the reviewed image digest and Watchtower
+opt-out in the protected environment file. Run the release helper under
+sudo with the normal Compose profiles. For YouDo, use
+`sudo env COMPOSE_PROFILES=telemetry bash /path/to/release-service.sh ...`.
+For an image transferred via `docker load`, pass `--local` before the service
+name. Verify the archive checksum and local digest first. Retain a copy of
+each locally loaded archive outside the VM.
+
+Run `ssh shell.betaporter.dev 'sudo -n python3 -' < operations/verify-shell.py`
+from this checkout to verify running images, log limits, health checks and
+release labels. Then exercise the public routes for the affected services.
+Run `deploy/check-web.sh` in Pinvoyager to verify the HTML and a referenced
+JavaScript asset after publishing the frontend.
+
 ## GitHub Actions and Watchtower
 
 - The GitHub API reported zero workflows and zero workflow runs for
