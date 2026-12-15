@@ -26,6 +26,10 @@ inspection used read-only commands.
 - The shared Compose checkout already has a live developer tunnel mount.
   Apply only the log settings from the candidate commit to a reviewed copy
   of the deployed Compose file. Preserve that mount and the deployed Caddyfile.
+- A one-hour journal snapshot included 1,550 systemd entries, 864 platform
+  monitoring entries, 527 authentication entries, and 363 Phosphor entries.
+  Confirm retention and forwarding with the operator before applying the
+  journald drop-in.
 
 Keep private evidence outside the repositories. The sampler can also run
 once from a workstation:
