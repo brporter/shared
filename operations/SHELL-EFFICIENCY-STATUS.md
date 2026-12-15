@@ -1,6 +1,14 @@
 # Shell efficiency rollout status
 
-## Production rollout on 15 December 2026
+## Shared telemetry cutover on 15 December 2026
+
+[Shared](../telemetry/README.md) now owns Grafana, Prometheus, Tempo,
+the collector and host sampling. The retired YouDo gate accounts for the
+change from 20 to 19 containers. All four applications send private metrics.
+Caddy uses P-384 for all 11 active hostnames. This supersedes the initial
+release details below, including T10.
+
+## Initial production rollout on 15 December 2026
 
 The seven project branches were pushed to GitHub. Deployment used targeted
 Compose updates on the VM, independently of merging the branches. The operator

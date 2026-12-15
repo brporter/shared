@@ -1,0 +1,734 @@
+{
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "SSH sessions",
+      "gridPos": {
+        "w": 6,
+        "h": 4,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "phosphor_ssh_sessions",
+          "legendFormat": "SSH sessions",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "type": "stat",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Connected machines",
+      "gridPos": {
+        "w": 6,
+        "h": 4,
+        "x": 6,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "phosphor_machines",
+          "legendFormat": "Connected machines",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "type": "stat",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Database pool in use",
+      "gridPos": {
+        "w": 6,
+        "h": 4,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "phosphor_db_acquired / phosphor_db_limit",
+          "legendFormat": "Database pool in use",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "type": "stat",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Go heap",
+      "gridPos": {
+        "w": 6,
+        "h": 4,
+        "x": 18,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "phosphor_go_heap_bytes",
+          "legendFormat": "Go heap",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "type": "stat",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "SSH handshakes · 15 minutes",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(outcome) (increase(phosphor_ssh_handshakes_total[15m]))",
+          "legendFormat": "{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "SSH duration · p95",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le)(rate(phosphor_ssh_duration_seconds_bucket[5m])))",
+          "legendFormat": "SSH duration · p95",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "SSH traffic",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(phosphor_ssh_received_bytes_total[5m])) or vector(0)",
+          "legendFormat": "received",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(phosphor_ssh_sent_bytes_total[5m])) or vector(0)",
+          "legendFormat": "sent",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Tunnel events · 15 minutes",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(phosphor_tunnel_registrations_total[15m])) or vector(0)",
+          "legendFormat": "registrations",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "sum(increase(phosphor_tunnel_failures_total[15m])) or vector(0)",
+          "legendFormat": "failures",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "HTTP responses",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 20
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome)(rate(phosphor_http_requests_total[5m]))",
+          "legendFormat": "{{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "title": "HTTP duration · p95",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 20
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le)(rate(phosphor_http_duration_seconds_bucket[5m])))",
+          "legendFormat": "HTTP duration · p95",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "title": "Goroutines",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 28
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "phosphor_go_goroutines",
+          "legendFormat": "Goroutines",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "title": "Garbage collections per second",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 28
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(phosphor_go_gc_total[5m]))",
+          "legendFormat": "Garbage collections per second",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "uid": "shell-phosphor",
+  "title": "Phosphor",
+  "tags": [
+    "shell"
+  ],
+  "editable": false,
+  "links": [
+    {
+      "type": "link",
+      "title": "Shell overview",
+      "url": "/d/shell-overview/shell-overview",
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "YouDo",
+      "url": "/d/shell-youdo/youdo",
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "OneBigHead",
+      "url": "/d/shell-onebighead/onebighead",
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "PinVoyager",
+      "url": "/d/shell-pinvoyager/pinvoyager",
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "Shell VM and containers",
+      "url": "/d/shell-system/shell-vm-and-containers",
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "Caddy and TLS",
+      "url": "/d/shell-edge/caddy-and-tls",
+      "keepTime": true
+    }
+  ]
+}

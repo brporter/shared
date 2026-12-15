@@ -54,9 +54,12 @@ bytes transferred. Run product checks with disposable users and write fixtures.
   protected runtime configuration. Check the documented host fingerprint
   and reconnect a disposable enrolled client. Preserve Redis separately
   until the dependency observation and retirement review are complete.
-- **YouDo.** Preserve the Grafana key and use a supported SQLite backup or a
-  stopped copy. Restore the provisioning files and verify request ID lookup
-  and dashboard denial using the private authorization path.
+- **YouDo.** Restore the app database and configure the private Shared OTLP
+  network. Check the old dashboard URL returns 404.
+- **Shared observability.** Preserve the protected environment, Grafana key,
+  recovery password and Entra credential. Use SQLite online backup or a
+  stopped copy for Grafana. Restore the [provisioning files](../telemetry/README.md),
+  check Microsoft sign-in and test a recent YouDo request ID.
 - **Shared edge.** Preserve the active Caddy files, volumes, the developer
   tunnel directory policy, network aliases, and the deployed image digests.
 

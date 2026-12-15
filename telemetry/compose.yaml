@@ -1,0 +1,164 @@
+x-observability: &observability
+  restart: unless-stopped
+  labels:
+    com.centurylinklabs.watchtower.enable: "false"
+  logging:
+    driver: json-file
+    options:
+      max-size: 5m
+      max-file: "2"
+
+services:
+  collector:
+    <<: *observability
+    image: otel/opentelemetry-collector-contrib:0.162.0@sha256:39923a8e431bd1f57be82411999d389fcfe40857492e4365456d97a4c1f74be6
+    mem_limit: 384m
+    cpus: 0.20
+    environment:
+      SIGNALS_IP: 172.31.241.66
+    volumes:
+      - ./collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+    networks:
+      youdo:
+        aliases: [shell-collector]
+        ipv4_address: 172.31.241.2
+      onebighead:
+        aliases: [shell-collector]
+        ipv4_address: 172.31.241.18
+      pinvoyager:
+        aliases: [shell-collector]
+        ipv4_address: 172.31.241.34
+      phosphor:
+        aliases: [shell-collector]
+        ipv4_address: 172.31.241.50
+      signals:
+        ipv4_address: 172.31.241.66
+  container-metrics:
+    <<: *observability
+    image: prom/node-exporter:v1.13.1@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe
+    mem_limit: 48m
+    cpus: 0.10
+    command:
+      - --collector.disable-defaults
+      - --collector.textfile
+      - --collector.textfile.directory=/metrics
+    volumes:
+      - ./container-stats:/metrics:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [signals]
+  prometheus:
+    <<: *observability
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    mem_limit: 384m
+    cpus: 0.25
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${SHELL_METRIC_RETENTION:-7d}
+      - --storage.tsdb.retention.size=1GB
+      - --query.timeout=15s
+      - --query.max-concurrency=4
+      - --query.max-samples=2000000
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus-rules.yaml:/etc/prometheus/rules.yaml:ro
+      - prometheus-data:/prometheus
+    networks: [signals, queries, edge]
+  tempo:
+    <<: *observability
+    image: grafana/tempo:2.10.11@sha256:e9b87299373f864bcab2ec24e7c65a02569128587f7db375fd2f6d7a0cd2a745
+    mem_limit: 512m
+    cpus: 0.35
+    command: [-config.file=/etc/tempo.yaml, -config.expand-env=true, -reporting.enabled=false]
+    environment:
+      QUERY_IP: 172.31.241.82
+      SIGNALS_IP: 172.31.241.67
+      TRACE_RETENTION: ${SHELL_TRACE_RETENTION:-24h}
+    volumes:
+      - ./tempo.yaml:/etc/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    networks:
+      queries:
+        aliases: [tempo-query]
+        ipv4_address: 172.31.241.82
+      signals:
+        ipv4_address: 172.31.241.67
+  grafana:
+    <<: *observability
+    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    mem_limit: 1g
+    cpus: 0.30
+    environment:
+      GF_SERVER_HTTP_ADDR: 172.31.241.99
+      GF_SERVER_ROOT_URL: https://telemetry.betaporter.dev/
+      GF_DASHBOARDS_MIN_REFRESH_INTERVAL: 15s
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/overview.json
+      GRAFANA_CLIENT_ID: ${GRAFANA_CLIENT_ID:?set Entra client ID}
+      GRAFANA_TENANT: ${GRAFANA_TENANT:?set Entra tenant ID}
+    volumes:
+      - ../secrets/entra:/run/secrets/entra:ro
+      - ../secrets/recovery:/run/secrets/recovery:ro
+      - ../secrets/grafana_key:/run/secrets/grafana_key:ro
+      - ./grafana/grafana.ini:/etc/grafana/grafana.ini:ro
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    networks:
+      dashboard:
+        ipv4_address: 172.31.241.99
+      queries: {}
+      egress: {}
+
+volumes:
+  prometheus-data:
+  tempo-data:
+  grafana-data:
+
+networks:
+  egress: {}
+  youdo:
+    name: shell-youdo
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.241.0/28
+  onebighead:
+    name: shell-onebighead
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.241.16/28
+  pinvoyager:
+    name: shell-pinvoyager
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.241.32/28
+  phosphor:
+    name: shell-phosphor
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.241.48/28
+  signals:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.241.64/28
+  queries:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.241.80/28
+  dashboard:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.241.96/28
+  edge:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.241.112/28

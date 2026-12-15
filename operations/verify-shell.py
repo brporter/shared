@@ -4,12 +4,11 @@ import json
 import subprocess
 
 PROJECTS = {
-    "shared": ("caddy", "watchtower"),
+    "shared": ("caddy", "watchtower", "collector", "container-metrics", "prometheus", "tempo", "grafana"),
     "phosphor": ("relay", "postgres", "redis"),
     "onebighead": ("app", "postgres"),
     "pinvoyager": ("api", "frontend", "db"),
-    "youdo": ("app", "db", "collector", "container-metrics", "prometheus", "tempo",
-              "grafana", "dashboard-gate"),
+    "youdo": ("app", "db"),
     "ragbrai": ("ragbrai",),
     "bryanporter": ("bryanporter",),
 }
@@ -58,7 +57,7 @@ def verify(project, service, expected):
 def main():
     failed = False
     for project, services in PROJECTS.items():
-        config = json.loads(docker("compose", "--profile", "telemetry", "config",
+        config = json.loads(docker("compose", "config",
                                    "--format", "json", cwd="/opt/" + project))
         for service in services:
             problems = verify(project, service, config["services"].get(service))

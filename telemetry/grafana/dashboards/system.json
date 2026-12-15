@@ -1,0 +1,1142 @@
+{
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Uptime",
+      "gridPos": {
+        "w": 6,
+        "h": 4,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "shell_uptime_seconds",
+          "legendFormat": "Uptime",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "type": "stat",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Memory available",
+      "gridPos": {
+        "w": 6,
+        "h": 4,
+        "x": 6,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "shell_memavailable_bytes",
+          "legendFormat": "Memory available",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "type": "stat",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Root disk available",
+      "gridPos": {
+        "w": 6,
+        "h": 4,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "shell_disk_available_bytes",
+          "legendFormat": "Root disk available",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "type": "stat",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Sample age",
+      "gridPos": {
+        "w": 6,
+        "h": 4,
+        "x": 18,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - shell_sample_timestamp_seconds",
+          "legendFormat": "Sample age",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "type": "stat",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "VM utilization",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1 - sum(rate(shell_cpu_seconds_total{mode=\"idle\"}[5m])) / sum(rate(shell_cpu_seconds_total[5m]))",
+          "legendFormat": "CPU",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "1 - shell_memavailable_bytes / shell_memtotal_bytes",
+          "legendFormat": "Memory",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "1 - shell_disk_available_bytes / shell_disk_total_bytes",
+          "legendFormat": "Root disk",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Load average · 1 minute",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "shell_load1",
+          "legendFormat": "Load average · 1 minute",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Running state · 1 running, 0 stopped",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "shell_container_running",
+          "legendFormat": "{{project}} / {{service}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Health and restarts",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "shell_container_unhealthy",
+          "legendFormat": "Unhealthy {{project}} / {{service}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "shell_container_restarts_total",
+          "legendFormat": "Restarts {{project}} / {{service}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "shell_container_oom",
+          "legendFormat": "OOM {{project}} / {{service}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "Container CPU · 100% per core",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 20
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(shell_container_cpu_seconds_total[5m])",
+          "legendFormat": "{{project}} / {{service}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "title": "Container working set",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 20
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "shell_container_memory_working_set_bytes",
+          "legendFormat": "{{project}} / {{service}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "title": "Container memory limit used",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 28
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "shell_container_memory_working_set_bytes / shell_container_memory_limit_bytes",
+          "legendFormat": "{{project}} / {{service}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "title": "VM network",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 28
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(shell_network_receive_bytes_total[5m]))",
+          "legendFormat": "receive",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(shell_network_transmit_bytes_total[5m]))",
+          "legendFormat": "transmit",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "title": "Container network",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 36
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(shell_container_network_receive_bytes_total[5m])",
+          "legendFormat": "{{project}} / {{service}} receive",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "rate(shell_container_network_transmit_bytes_total[5m])",
+          "legendFormat": "{{project}} / {{service}} transmit",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "title": "Container disk I/O",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 36
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(shell_container_disk_read_bytes_total[5m])",
+          "legendFormat": "{{project}} / {{service}} read",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "rate(shell_container_disk_write_bytes_total[5m])",
+          "legendFormat": "{{project}} / {{service}} write",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 15,
+      "title": "PostgreSQL connections",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 44
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "shell_pg_connections",
+          "legendFormat": "{{project}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 16,
+      "title": "PostgreSQL transactions",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 44
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(shell_pg_commits_total[5m])",
+          "legendFormat": "{{project}} commits",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "rate(shell_pg_rollbacks_total[5m])",
+          "legendFormat": "{{project}} rollbacks",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 17,
+      "title": "PostgreSQL deadlocks · 15 minutes",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 0,
+        "y": 52
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(shell_pg_deadlocks_total[15m])",
+          "legendFormat": "{{project}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 18,
+      "title": "PostgreSQL buffer hit ratio",
+      "gridPos": {
+        "w": 12,
+        "h": 8,
+        "x": 12,
+        "y": 52
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "shell-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(shell_pg_hits_total[5m]) / (rate(shell_pg_hits_total[5m]) + rate(shell_pg_reads_total[5m]))",
+          "legendFormat": "{{project}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "shell-prom"
+          },
+          "instant": false,
+          "range": true
+        }
+      ],
+      "type": "timeseries",
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "fillOpacity": 8,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "uid": "shell-system",
+  "title": "Shell VM and containers",
+  "tags": [
+    "shell"
+  ],
+  "editable": false,
+  "links": [
+    {
+      "type": "link",
+      "title": "Shell overview",
+      "url": "/d/shell-overview/shell-overview",
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "YouDo",
+      "url": "/d/shell-youdo/youdo",
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "OneBigHead",
+      "url": "/d/shell-onebighead/onebighead",
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "PinVoyager",
+      "url": "/d/shell-pinvoyager/pinvoyager",
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "Phosphor",
+      "url": "/d/shell-phosphor/phosphor",
+      "keepTime": true
+    },
+    {
+      "type": "link",
+      "title": "Caddy and TLS",
+      "url": "/d/shell-edge/caddy-and-tls",
+      "keepTime": true
+    }
+  ]
+}

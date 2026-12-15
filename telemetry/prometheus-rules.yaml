@@ -1,0 +1,38 @@
+groups:
+  - name: shell-telemetry
+    rules:
+      - alert: ShellPrometheusSeriesBudget
+        expr: prometheus_tsdb_head_series{job="prometheus"} > 30000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Shell Prometheus has more than 30,000 active series
+      - alert: ShellTelemetryScrapeUnavailable
+        expr: up == 0
+        for: 4m
+        labels:
+          severity: warning
+        annotations:
+          summary: A Shell scrape target has been unavailable for four minutes
+      - alert: ShellSamplerStale
+        expr: absent(shell_sample_timestamp_seconds) or (time() - shell_sample_timestamp_seconds > 60)
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: VM and container samples are stale
+      - alert: ShellCertificateExpiring
+        expr: shell_cert_expiry_seconds - time() < 1209600
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: A Caddy certificate expires in less than two weeks
+      - alert: ShellContainerUnavailable
+        expr: shell_container_running == 0 or shell_container_unhealthy == 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: A Compose container has stopped or failed its health check

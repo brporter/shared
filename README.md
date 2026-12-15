@@ -1,6 +1,6 @@
 # Shared VM infrastructure
 
-This repository tracks the Caddy reverse proxy and Watchtower stack on
+This repository tracks the Caddy reverse proxy, Watchtower and [observability stack](telemetry/README.md) on
 `shell.betaporter.dev`. The stack runs from `/opt/shared` and connects Caddy to
 application containers over the external Docker network named `web`.
 
@@ -25,8 +25,7 @@ site containers. A push to a registry alone does not change those containers.
 See [recovery](operations/RECOVERY.md) and [rollout status](operations/SHELL-EFFICIENCY-STATUS.md).
 From the project directory, set the reviewed image digest and Watchtower
 opt-out in the protected environment file. Run the release helper under
-sudo with the normal Compose profiles. For YouDo, use
-`sudo env COMPOSE_PROFILES=telemetry bash /path/to/release-service.sh ...`.
+sudo. Start Shared before the applications so their private ingestion networks exist.
 For an image transferred via `docker load`, pass `--local` before the service
 name. Verify the archive checksum and local digest first. Retain a copy of
 each locally loaded archive outside the VM.

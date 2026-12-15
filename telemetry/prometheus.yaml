@@ -1,0 +1,36 @@
+global:
+  scrape_interval: 15s
+  scrape_timeout: 4s
+rule_files:
+  - /etc/prometheus/rules.yaml
+scrape_configs:
+  - job_name: youdo
+    static_configs:
+      - targets: ["collector:8889"]
+  - job_name: collector
+    scrape_interval: 60s
+    static_configs:
+      - targets: ["collector:8888"]
+  - job_name: tempo
+    scrape_interval: 60s
+    static_configs:
+      - targets: ["tempo-query:3200"]
+  - job_name: prometheus
+    scrape_interval: 60s
+    static_configs:
+      - targets: ["prometheus:9090"]
+  - job_name: container-metrics
+    static_configs:
+      - targets: ["container-metrics:9100"]
+  - job_name: onebighead
+    static_configs:
+      - targets: ["collector:8890"]
+  - job_name: pinvoyager
+    static_configs:
+      - targets: ["collector:8891"]
+  - job_name: phosphor
+    static_configs:
+      - targets: ["collector:8892"]
+  - job_name: caddy
+    static_configs:
+      - targets: ["caddy:9180"]

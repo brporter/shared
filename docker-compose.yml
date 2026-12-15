@@ -1,3 +1,5 @@
+include: [telemetry/compose.yaml]
+
 x-log: &bounded
   driver: json-file
   options:
@@ -19,7 +21,10 @@ services:
       - caddy-data:/data
       - caddy-config:/config
     networks:
-      - web
+      web: {}
+      dashboard: {}
+      edge:
+        ipv4_address: 172.31.241.114
 
   watchtower:
     logging: *bounded

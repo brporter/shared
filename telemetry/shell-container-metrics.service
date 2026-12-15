@@ -1,0 +1,11 @@
+[Unit]
+Description=Sample Shell container resource usage
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/shared/telemetry/sample-containers.py /opt/shared/telemetry/container-stats
+TimeoutStartSec=20
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/shared/telemetry/container-stats

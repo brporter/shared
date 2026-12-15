@@ -1,3 +1,26 @@
+{
+	key_type p384
+	metrics {
+		per_host
+	}
+}
+
+http://:9180 {
+	bind 172.31.241.114
+	metrics /metrics
+}
+
+telemetry.betaporter.dev {
+	@internal path /metrics* /api/health*
+	respond @internal 404
+	@password {
+		method POST
+		path /login /login/
+	}
+	respond @password 404
+	reverse_proxy grafana:3000
+}
+
 phosphor.betaporter.dev {
 	reverse_proxy phosphor-relay:8080
 }
@@ -28,7 +51,6 @@ www.bryanporter.com {
 	redir https://bryanporter.com{uri} permanent
 }
 
-# Append these sites to /opt/shared/Caddyfile on shell.betaporter.dev.
 pinvoyager.com {
     handle /auth/callback {
         reverse_proxy pinvoyager-web:8080
@@ -47,13 +69,8 @@ www.pinvoyager.com {
 }
 
 getyoudo.com {
-	@telemetry path /admin/telemetry /admin/telemetry/*
-	handle @telemetry {
-		reverse_proxy youdo-dashboard-gate:8080
-	}
-	handle {
-		reverse_proxy youdo:8080
-	}
+	respond /admin/telemetry* 404
+	reverse_proxy youdo:8080
 }
 
 www.getyoudo.com {

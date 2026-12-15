@@ -1,0 +1,4 @@
+.env
+/secrets/
+/telemetry/container-stats/
+__pycache__/
