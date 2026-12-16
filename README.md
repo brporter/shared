@@ -4,6 +4,8 @@ This repository owns production on shell.betaporter.dev. Application CI publishe
 Linux amd64 candidates. Only a merged pull request selecting immutable image
 digests in [images.json](images.json) promotes application versions.
 
+See [the release checklist](AGENTS.md) for attribution, approval and verification.
+
 ## Promote an application
 
 1. Select the successful application build. Copy its full GHCR reference from
@@ -11,7 +13,7 @@ digests in [images.json](images.json) promotes application versions.
 2. Change the intended value in images.json on a branch. Keep the release PR
    separate from infrastructure edits. Include the build link, compatibility
    check and rollback digest. Run `bash operations/check.sh`.
-3. Merge the PR to main after **Validate Shell** passes. Closing without merging
+3. Merge the PR to main after **Validate Shell** and **Verify** pass. Closing without merging
    has no effect. The VM checks main every 90 seconds. It verifies that the
    most recent first-parent commit affecting images.json is a merged PR to
    this repository. No Actions runner has production credentials.
@@ -24,9 +26,7 @@ The VM converges to the latest merged manifest. Rapid merges can skip intermedia
 versions. A host lock serializes releases. The installer uses root-owned templates,
 pulls only changed digests, recreates one service at a time without dependencies,
 verifies the image ID and probes HTTPS. Brief interruptions are possible.
-PostgreSQL, volumes, Caddy and observability stay independent. The three
-`shell-release/` pins are existing local archives. Preserve those images for
-rollback and replace them with GHCR digests on their next release.
+PostgreSQL, volumes, Caddy and observability stay independent. Keep previous images available for rollback.
 
 ## Failure and rollback
 
