@@ -11,8 +11,10 @@ Do not add callbacks, deployment credentials or production manifests to them.
   work intact. Open a PR to main. Never push to main or bypass required checks.
 - Use the requesting human’s verified name and GitHub account. Include a line
   such as `Responsible: Bryan Porter (@brporter)` in the PR body. Use the actual
-  requester for each change. Keep commit authorship, trailers and PR text human.
-  Never attribute work to an assistant or mention automation tools in the PR.
+  requester for each change. The named person owns the decisions,
+  review and impact of the change. The PR description may explain which AI
+  tools were used and how. Reserve authorship, signatures and sign-off for
+  people. Keep tool names out of the title and commit attribution.
 - Run `bash operations/check.sh`. For changes to operational scripts, also run
   `python3 -m unittest discover -s operations` locally. CI requires configuration
   validation and attribution. There is no unit coverage threshold here.
