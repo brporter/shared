@@ -1622,8 +1622,8 @@
     },
     {
       "id": 22,
-      "title": "Recent slow or failed requests",
-      "description": "Tempo search for slow or failed YouDo server spans. Up to 20 results from the last 15 minutes of the selected range. Blank means no matching traces.",
+      "title": "50 slowest requests · latest 1,000",
+      "description": "Select a trace ID and choose Explore request spans to open the full hierarchy in a new tab. Ranked by trace duration across up to 1,000 recent YouDo server requests in 15 minutes. At higher traffic, older requests can fall outside this set.",
       "type": "table",
       "datasource": {
         "type": "tempo",
@@ -1633,26 +1633,24 @@
         "x": 0,
         "y": 115,
         "w": 24,
-        "h": 8
+        "h": 14
       },
       "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "noValue": "No data"
-        },
+        "defaults": {},
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "traceID"
+              "options": "Trace ID"
             },
             "properties": [
               {
                 "id": "links",
                 "value": [
                   {
-                    "title": "Find this request",
-                    "url": "?var-traceId=${__value.raw}"
+                    "title": "Explore request spans",
+                    "url": "/d/shell-youdo/youdo?viewPanel=panel-21&var-traceId=${__value.raw}",
+                    "targetBlank": true
                   }
                 ]
               }
@@ -1668,11 +1666,104 @@
             "uid": "shell-tempo"
           },
           "queryType": "traceql",
-          "query": "{ resource.service.name = \"youdo-api\" && kind = server && (status = error || duration > 1s) }",
-          "limit": 20
+          "query": "{ resource.service.name = \"youdo-api\" && kind = server } with (most_recent=true)",
+          "limit": 1000,
+          "tableType": "traces"
         }
       ],
-      "timeFrom": "15m"
+      "timeFrom": "15m",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Duration",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 50
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "nested": true,
+              "Service": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "title": "Recent failed requests",
+      "description": "Up to 20 recent YouDo server traces marked as errors. Select a trace ID and choose Explore request spans.",
+      "type": "table",
+      "datasource": {
+        "type": "tempo",
+        "uid": "shell-tempo"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 129,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Trace ID"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Explore request spans",
+                    "url": "/d/shell-youdo/youdo?viewPanel=panel-21&var-traceId=${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "shell-tempo"
+          },
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"youdo-api\" && kind = server && status = error } with (most_recent=true)",
+          "limit": 20,
+          "tableType": "traces"
+        }
+      ],
+      "timeFrom": "15m",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "nested": true,
+              "Service": true
+            }
+          }
+        }
+      ]
     },
     {
       "id": 23,
@@ -1685,7 +1776,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 123,
+        "y": 137,
         "w": 24,
         "h": 11
       },
@@ -1898,7 +1989,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 134,
+        "y": 148,
         "w": 12,
         "h": 8
       },
@@ -1935,7 +2026,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 134,
+        "y": 148,
         "w": 12,
         "h": 8
       },
@@ -1972,7 +2063,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 142,
+        "y": 156,
         "w": 24,
         "h": 8
       },
