@@ -19,7 +19,7 @@ query_frontend:
   max_outstanding_per_tenant: 32
   search:
     max_duration: 15m
-    max_result_limit: 20
+    max_result_limit: 1000
     concurrent_jobs: 4
   trace_by_id:
     query_shards: 4
