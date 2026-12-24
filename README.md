@@ -78,6 +78,28 @@ infrastructure changes explicitly, reload affected services and run both
 stacks and running images, and publishes its status to Prometheus. No
 external notification channel is configured.
 
+## YouDo Apple sign-in
+
+Before installing the YouDo template, set `YOUDO_APPLE_TEAM_ID` and
+`YOUDO_APPLE_KEY_ID` in `/opt/youdo/.env`. Keep the web and iOS client IDs
+and retain the static secrets until you verify both sign-in flows.
+
+Install the matching private key outside Git. Compose mounts it read-only
+for the app. The app runs as UID 10001 and needs read access.
+
+```sh
+sudo chmod 0400 /opt/youdo/signing-key.p8
+sudo chown 10001:10001 /opt/youdo/signing-key.p8
+```
+
+Follow [Ownership and installation](#ownership-and-installation) to install
+the reviewed template and render the stack with the current image pins.
+From `/opt/youdo`, run `sudo docker compose config -q` before running
+`sudo docker compose up -d --no-deps --force-recreate app`.
+Check readiness and test Apple sign-in on web and iOS. Repeat after five
+minutes to verify renewal. For rollback, restore the previous template
+with valid static secrets, render it again and recreate the app.
+
 ## Deploy a Caddyfile update
 
 Run from this repository. Review the diff against the live copy for changes that
