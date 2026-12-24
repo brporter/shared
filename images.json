@@ -1,5 +1,5 @@
 {
-  "youdo.app": "ghcr.io/brporter/youdo@sha256:da6bc49d25b0f0b5ed1e322e8abc4e5d2bbbf209b15627718493914e249254a2",
+  "youdo.app": "ghcr.io/brporter/youdo@sha256:61cc4098f39304f266e517aaaacf0d544cae3f5a2aff882f62cebc48ecfe2b33",
   "onebighead.app": "ghcr.io/brporter/onebighead@sha256:4f69d0e089a0260f8a9332ef100af328e74c2fa48cc24bb2d30d4668076b0aa4",
   "pinvoyager.api": "ghcr.io/brporter/pinvoyager-api@sha256:f92e9161c7fac1d71d6b361dc3226805bed7efed83144df9a2347058f24a863c",
   "pinvoyager.frontend": "ghcr.io/brporter/pinvoyager-web@sha256:34c521317017c43031854771211884225b1d86580674aed4a347448d23a71606",
