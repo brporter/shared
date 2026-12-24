@@ -35,10 +35,16 @@ services:
       YOUDO_GOOGLE_CLIENT_ID: ${YOUDO_GOOGLE_CLIENT_ID:-}
       YOUDO_GOOGLE_CLIENT_SECRET: ${YOUDO_GOOGLE_CLIENT_SECRET:-}
       YOUDO_GOOGLE_IOS_CLIENT_ID: ${YOUDO_GOOGLE_IOS_CLIENT_ID:-}
-      YOUDO_APPLE_CLIENT_ID: ${YOUDO_APPLE_CLIENT_ID:-}
+      YOUDO_APPLE_CLIENT_ID: ${YOUDO_APPLE_CLIENT_ID:?Set YOUDO_APPLE_CLIENT_ID}
       YOUDO_APPLE_CLIENT_SECRET: ${YOUDO_APPLE_CLIENT_SECRET:-}
-      YOUDO_APPLE_IOS_CLIENT_ID: ${YOUDO_APPLE_IOS_CLIENT_ID:-}
+      YOUDO_APPLE_IOS_CLIENT_ID: ${YOUDO_APPLE_IOS_CLIENT_ID:?Set YOUDO_APPLE_IOS_CLIENT_ID}
       YOUDO_APPLE_IOS_CLIENT_SECRET: ${YOUDO_APPLE_IOS_CLIENT_SECRET:-}
+      YOUDO_APPLE_TEAM_ID: ${YOUDO_APPLE_TEAM_ID:?Set YOUDO_APPLE_TEAM_ID}
+      YOUDO_APPLE_KEY_ID: ${YOUDO_APPLE_KEY_ID:?Set YOUDO_APPLE_KEY_ID}
+      YOUDO_APPLE_PRIVATE_KEY_PATH: /run/secrets/apple-signin.p8
+    secrets:
+      - source: apple-signin
+        target: apple-signin.p8
     depends_on:
       db:
         condition: service_healthy
@@ -65,6 +71,10 @@ services:
       retries: 12
       start_period: 30s
       start_interval: 5s
+secrets:
+  apple-signin:
+    file: /opt/youdo/signing-key.p8
+
 volumes:
   pgdata:
 networks:

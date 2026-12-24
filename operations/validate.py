@@ -14,6 +14,15 @@ scrapes = (telemetry / "prometheus.yaml").read_text()
 os.environ.update(GRAFANA_CLIENT_ID="dummy", GRAFANA_TENANT="dummy", POSTGRES_PASSWORD="dummy")
 
 
+apple = {
+    "YOUDO_APPLE_TEAM_ID": "TEAM123456",
+    "YOUDO_APPLE_KEY_ID": "KEY1234567",
+    "YOUDO_APPLE_CLIENT_ID": "example.web",
+    "YOUDO_APPLE_IOS_CLIENT_ID": "example.ios",
+}
+os.environ.update(apple)
+
+
 def compose(path):
     return json.loads(subprocess.check_output(
         ["docker", "compose", "-f", path, "config", "--format", "json"]))
@@ -37,6 +46,15 @@ for project, spec in r.INVENTORY.items():
     assert all("@sha256:" in s["image"] for s in app["services"].values())
     for service in spec["images"]:
         assert app["services"][service]["image"] == pins[f"{project}.{service}"]
+    if project == "youdo":
+        # Only the app should receive the Apple signing key.
+        service = app["services"]["app"]
+        for key, value in apple.items():
+            assert service["environment"][key] == value
+        assert app["secrets"]["apple-signin"]["file"] == "/opt/youdo/signing-key.p8"
+        signing = next(item for item in service["secrets"] if item["source"] == "apple-signin")
+        assert service["environment"]["YOUDO_APPLE_PRIVATE_KEY_PATH"] == "/run/secrets/" + signing["target"]
+        assert all(item["source"] != "apple-signin" for item in app["services"]["db"].get("secrets", []))
     if "receiver" in spec:
         ip, port = spec["receiver"], spec["port"]
         assert ip not in addresses and port not in ports
