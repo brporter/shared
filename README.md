@@ -78,6 +78,19 @@ infrastructure changes explicitly, reload affected services and run both
 stacks and running images, and publishes its status to Prometheus. No
 external notification channel is configured.
 
+## YouDo Microsoft sign-in
+
+Before installing the template, set `YOUDO_MICROSOFT_API_CLIENT_ID` in
+`/opt/youdo/.env` to the production API registration's application ID,
+without `api://`. Keep `YOUDO_MICROSOFT_CLIENT_ID` and
+`YOUDO_MICROSOFT_IOS_CLIENT_ID` equal to the client registration's ID.
+The client needs the API's delegated `YouDo.SignIn` permission.
+
+Render and validate the stack with the current image before promoting
+the new image. After promotion, check that the Microsoft iOS entry in
+`/api/session` lists the client ID as `client` and the API ID as `server`.
+Test sign-in with Authenticator and the browser on the updated iOS app.
+
 ## YouDo Apple sign-in
 
 Before installing the YouDo template, set `YOUDO_APPLE_TEAM_ID` and
