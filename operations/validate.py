@@ -14,13 +14,16 @@ scrapes = (telemetry / "prometheus.yaml").read_text()
 os.environ.update(GRAFANA_CLIENT_ID="dummy", GRAFANA_TENANT="dummy", POSTGRES_PASSWORD="dummy")
 
 
-apple = {
+youdo_sign_in = {
+    "YOUDO_MICROSOFT_CLIENT_ID": "example.client",
+    "YOUDO_MICROSOFT_IOS_CLIENT_ID": "example.client",
+    "YOUDO_MICROSOFT_API_CLIENT_ID": "example.api",
     "YOUDO_APPLE_TEAM_ID": "TEAM123456",
     "YOUDO_APPLE_KEY_ID": "KEY1234567",
     "YOUDO_APPLE_CLIENT_ID": "example.web",
     "YOUDO_APPLE_IOS_CLIENT_ID": "example.ios",
 }
-os.environ.update(apple)
+os.environ.update(youdo_sign_in)
 
 
 def compose(path):
@@ -47,10 +50,11 @@ for project, spec in r.INVENTORY.items():
     for service in spec["images"]:
         assert app["services"][service]["image"] == pins[f"{project}.{service}"]
     if project == "youdo":
-        # Only the app should receive the Apple signing key.
         service = app["services"]["app"]
-        for key, value in apple.items():
+        for key, value in youdo_sign_in.items():
             assert service["environment"][key] == value
+
+        # Only the app should receive the Apple signing key.
         assert app["secrets"]["apple-signin"]["file"] == "/opt/youdo/signing-key.p8"
         signing = next(item for item in service["secrets"] if item["source"] == "apple-signin")
         assert service["environment"]["YOUDO_APPLE_PRIVATE_KEY_PATH"] == "/run/secrets/" + signing["target"]
