@@ -51,8 +51,8 @@ class DashboardTests(unittest.TestCase):
             for panel in d["panels"]:
                 if "datasource" in panel:
                     self.assertIn(panel["datasource"]["uid"], ("shell-prom", "shell-tempo"))
-            if d["uid"] == "shell-youdo":
-                for forbidden in ("/admin/telemetry", "container_", "otelcol_", "youdo-collector"):
+            if d["uid"] == "shell-todini":
+                for forbidden in ("/admin/telemetry", "container_", "otelcol_", "todini-collector"):
                     self.assertNotIn(forbidden, json.dumps(d["panels"]))
 
 

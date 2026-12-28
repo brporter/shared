@@ -1,7 +1,7 @@
 # Shell observability
 
 [Open Grafana](https://telemetry.betaporter.dev) using Microsoft Entra.
-The overview links to YouDo, OneBigHead, PinVoyager, Phosphor, the VM and
+The overview links to Todini, OneBigHead, PinVoyager, Phosphor, the VM and
 Caddy. Each dashboard is provisioned from this repository. Edit the JSON
 here to change it. Event-driven panels can be empty until activity occurs.
 
@@ -53,7 +53,7 @@ the local Caddy volume. Verify the served chain separately after rotation.
 
 Each application uses its own shell-PROJECT network and the DNS alias
 shell-collector on port 4318. Each receiver has a dedicated Prometheus
-scrape job. Only YouDo sends traces. The collector restricts metric labels
+scrape job. Only Todini sends traces. The collector restricts metric labels
 and trace attributes. The query services and Caddy metrics endpoint have
 no published ports. The host sampler reads Docker state, Linux counters
 and aggregate database statistics every 15 seconds. Only its text output
@@ -68,6 +68,6 @@ ssh shell.betaporter.dev 'sudo -n python3 /opt/shared/operations/verify-shell.py
 ssh shell.betaporter.dev 'sudo -n python3 /opt/shared/operations/verify-telemetry.py'
 ```
 
-Check a fresh browser sign-in, the overview links and a recent YouDo
+Check a fresh browser sign-in, the overview links and a recent Todini
 request ID. Anonymous Grafana API calls should return 401. The former
-getyoudo.com/admin/telemetry route should return 404.
+todini.app/admin/telemetry route should return 404.

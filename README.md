@@ -62,8 +62,8 @@ then validate with its own environment. For example, as root:
 
 ```sh
 cd /opt/shared
-python3 operations/release.py --render youdo > /opt/youdo/docker-compose.yml
-docker compose -f /opt/youdo/docker-compose.yml config -q
+python3 operations/release.py --render todini > /opt/todini/docker-compose.yml
+docker compose -f /opt/todini/docker-compose.yml config -q
 install -m 0644 operations/shell-release.{timer,service} /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now shell-release.timer
@@ -78,36 +78,69 @@ infrastructure changes explicitly, reload affected services and run both
 stacks and running images, and publishes its status to Prometheus. No
 external notification channel is configured.
 
-## YouDo Microsoft sign-in
+## First Todini deployment
 
-Before installing the template, set `YOUDO_MICROSOFT_API_CLIENT_ID` in
-`/opt/youdo/.env` to the production API registration's application ID,
-without `api://`. Keep `YOUDO_MICROSOFT_CLIENT_ID` and
-`YOUDO_MICROSOFT_IOS_CLIENT_ID` equal to the client registration's ID.
-The client needs the API's delegated `YouDo.SignIn` permission.
+Schedule a maintenance window for the platform and image changes together.
+Stop the release timer and wait for the service to exit before merging
+the platform change. The service key changes without promoting an image.
+Never start the previous image with the new template. Keep its matching
+stack, database, credentials and digest together for recovery.
+
+1. Verify the [launch settings](https://github.com/brporter/todini/blob/main/docs/todini-setup.md).
+   Confirm a full restore, drain edits and stop application writers.
+   Save the installed configuration and release state outside the checkout.
+2. Review and merge the separate image selection. Check its digest.
+   Install the reviewed platform and tunnel directories. Recreate Caddy
+   for the changed mount. Retain its TLS volumes. The new telemetry
+   network reuses the previous subnet. Disconnect the old stack and
+   collector before replacing that network. Verify other services.
+3. Prepare `/opt/todini/.env`, the signing key and a fresh database volume.
+   Render from the reviewed release checkout for staging. Keep the installed
+   image ledger unchanged until the new stack passes its checks.
+   Follow the [data transfer](https://github.com/brporter/todini/blob/main/deploy/vm/TRANSFER.md).
+   Never reuse the previous PostgreSQL volume with the new image.
+4. Check the production host, developer association file, both sign-in
+   paths, live sync, invitations and telemetry. Confirm every running digest
+   matches the approved manifest. Record the verified new service key and
+   digest in the installed ledger, restart reconciliation and verify
+   the applied merge. Resume traffic only after all checks pass.
+
+If verification fails before writes resume, restore the previous stack,
+network, routes and release state together. Keep reconciliation stopped
+until the matching configuration and pins have been restored by review.
+After new writes, freeze traffic and reconcile data before rollback.
+
+## Todini Microsoft sign-in
+
+Before installing the template, set `TODINI_MICROSOFT_API_CLIENT_ID` in
+`/opt/todini/.env` to the production API registration's application ID,
+without `api://`. Keep `TODINI_MICROSOFT_CLIENT_ID` and
+`TODINI_MICROSOFT_IOS_CLIENT_ID` equal to the client registration's ID.
+The client needs the API's delegated `Todini.SignIn` permission.
 
 Render and validate the stack with the current image before promoting
 the new image. After promotion, check that the Microsoft iOS entry in
 `/api/session` lists the client ID as `client` and the API ID as `server`.
 Test sign-in with Authenticator and the browser on the updated iOS app.
 
-## YouDo Apple sign-in
+## Todini Apple sign-in
 
-Before installing the YouDo template, set `YOUDO_APPLE_TEAM_ID` and
-`YOUDO_APPLE_KEY_ID` in `/opt/youdo/.env`. Keep the web and iOS client IDs
-and retain the static secrets until you verify both sign-in flows.
+Before installing the Todini template, set `TODINI_APPLE_TEAM_ID` and
+`TODINI_APPLE_KEY_ID` in `/opt/todini/.env`. Use `app.todini.web` and
+`app.todini.ios`. Register both the production and developer callbacks
+on the shared Services ID. Use a separate production signing key.
 
 Install the matching private key outside Git. Compose mounts it read-only
 for the app. The app runs as UID 10001 and needs read access.
 
 ```sh
-sudo chmod 0400 /opt/youdo/signing-key.p8
-sudo chown 10001:10001 /opt/youdo/signing-key.p8
+sudo chmod 0400 /opt/todini/secrets/apple-signin.p8
+sudo chown 10001:10001 /opt/todini/secrets/apple-signin.p8
 ```
 
 Follow [Ownership and installation](#ownership-and-installation) to install
 the reviewed template and render the stack with the current image pins.
-From `/opt/youdo`, run `sudo docker compose config -q` before running
+From `/opt/todini`, run `sudo docker compose config -q` before running
 `sudo docker compose up -d --no-deps --force-recreate app`.
 Check readiness and test Apple sign-in on web and iOS. Repeat after five
 minutes to verify renewal. For rollback, restore the previous template
@@ -158,24 +191,24 @@ fi
 REMOTE
 ```
 
-Verify the changed route over HTTPS. For YouDo, once the application is deployed
-on `web` under the alias `youdo` and DNS points to the VM, use
-`curl -fsS https://getyoudo.com/ready`. The Azure DNS apex A record for
-`getyoudo.com` is an alias to the VM’s `shell-ip` public IP resource.
+Verify the changed route over HTTPS. For Todini, once the application is deployed
+on `web` under the alias `todini` and DNS points to the VM, use
+`curl -fsS https://todini.app/ready`. Verify the apex and www records point
+to the VM before switching traffic.
 
-## YouDo development tunnels
+## Todini development tunnels
 
-Azure DNS points `local.getyoudo.com` at this VM, and Caddy manages the public
+Azure DNS points `local.todini.app` at this VM, and Caddy manages the public
 certificate. The Caddyfile maps the first path segment to
-`/run/youdo-tunnels/<developer>/app.sock` and strips that segment before
+`/run/todini-tunnels/<developer>/app.sock` and strips that segment before
 forwarding. The association file at the domain root identifies the signed
-YouDo iOS app independently of which tunnels are connected.
+Todini iOS app independently of which tunnels are connected.
 
-Install [youdo-tunnels.conf](youdo-tunnels.conf) on a new VM:
+Install [todini-tunnels.conf](todini-tunnels.conf) on a new VM:
 
 ```sh
-sudo install -m 0644 youdo-tunnels.conf /etc/tmpfiles.d/youdo-tunnels.conf
-sudo systemd-tmpfiles --create /etc/tmpfiles.d/youdo-tunnels.conf
+sudo install -m 0644 todini-tunnels.conf /etc/tmpfiles.d/todini-tunnels.conf
+sudo systemd-tmpfiles --create /etc/tmpfiles.d/todini-tunnels.conf
 ```
 
 To onboard another developer, give them a VM login and add a directory entry

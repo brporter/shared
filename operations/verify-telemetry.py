@@ -27,7 +27,7 @@ apps = [k for k,v in inventory.items() if "receiver" in v]
 jobs = inventory["shared"]["jobs"] + apps
 if sorted(x["labels"]["job"] for x in targets) != sorted(jobs) or not all(x["health"] == "up" for x in targets):
     raise SystemExit("Missing or unhealthy Prometheus target")
-for metric in ("youdo_telemetry_heartbeat_seconds", "http_server_request_duration_seconds_count",
+for metric in ("todini_telemetry_heartbeat_seconds", "http_server_request_duration_seconds_count",
                "pinvoyager_photos_pending", "phosphor_machines", "shell_container_running",
                "shell_pg_connections", "caddy_http_requests_total"):
     if not query(metric):

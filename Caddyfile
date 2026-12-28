@@ -68,19 +68,19 @@ www.pinvoyager.com {
     redir https://pinvoyager.com{uri} permanent
 }
 
-getyoudo.com {
+todini.app {
 	respond /admin/telemetry* 404
-	reverse_proxy youdo:8080
+	reverse_proxy todini:8080
 }
 
-www.getyoudo.com {
-	redir https://getyoudo.com{uri} permanent
+www.todini.app {
+	redir https://todini.app{uri} permanent
 }
 
-local.getyoudo.com {
+local.todini.app {
 	handle /.well-known/apple-app-site-association {
 		header Content-Type application/json
-		respond `{"webcredentials":{"apps":["HKZTL8G4EG.com.getyoudo.ios"]}}` 200
+		respond `{"webcredentials":{"apps":["HKZTL8G4EG.app.todini.ios"]}}` 200
 	}
 
 	@developerRoot path_regexp ^/[a-z][a-z0-9-]{0,31}$
@@ -89,14 +89,14 @@ local.getyoudo.com {
 	@tunnel path_regexp developer ^/([a-z][a-z0-9-]{0,31})/
 	handle @tunnel {
 		uri strip_prefix /{re.developer.1}
-		reverse_proxy unix//run/youdo-tunnels/{re.developer.1}/app.sock
+		reverse_proxy unix//run/todini-tunnels/{re.developer.1}/app.sock
 	}
 
 	handle {
-		respond "Open your YouDo development path." 404
+		respond "Open your Todini development path." 404
 	}
 
 	handle_errors 502 503 504 {
-		respond "The YouDo development tunnel is offline. Start the local backend and reconnect the tunnel." 503
+		respond "The Todini development tunnel is offline. Start the local backend and reconnect the tunnel." 503
 	}
 }

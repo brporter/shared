@@ -11,7 +11,7 @@ import subprocess
 import time
 
 
-PROJECTS = {"shared", "onebighead", "pinvoyager", "youdo", "phosphor", "bryanporter", "ragbrai"}
+PROJECTS = {"shared", "onebighead", "pinvoyager", "todini", "phosphor", "bryanporter", "ragbrai"}
 CGROUP = Path("/sys/fs/cgroup")
 FORMAT = (
     '{{.Id}} {{.State.Pid}} {{.RestartCount}} '

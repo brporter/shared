@@ -14,16 +14,16 @@ scrapes = (telemetry / "prometheus.yaml").read_text()
 os.environ.update(GRAFANA_CLIENT_ID="dummy", GRAFANA_TENANT="dummy", POSTGRES_PASSWORD="dummy")
 
 
-youdo_sign_in = {
-    "YOUDO_MICROSOFT_CLIENT_ID": "example.client",
-    "YOUDO_MICROSOFT_IOS_CLIENT_ID": "example.client",
-    "YOUDO_MICROSOFT_API_CLIENT_ID": "example.api",
-    "YOUDO_APPLE_TEAM_ID": "TEAM123456",
-    "YOUDO_APPLE_KEY_ID": "KEY1234567",
-    "YOUDO_APPLE_CLIENT_ID": "example.web",
-    "YOUDO_APPLE_IOS_CLIENT_ID": "example.ios",
+todini_sign_in = {
+    "TODINI_MICROSOFT_CLIENT_ID": "example.client",
+    "TODINI_MICROSOFT_IOS_CLIENT_ID": "example.client",
+    "TODINI_MICROSOFT_API_CLIENT_ID": "example.api",
+    "TODINI_APPLE_TEAM_ID": "TEAM123456",
+    "TODINI_APPLE_KEY_ID": "KEY1234567",
+    "TODINI_APPLE_CLIENT_ID": "example.web",
+    "TODINI_APPLE_IOS_CLIENT_ID": "example.ios",
 }
-os.environ.update(youdo_sign_in)
+os.environ.update(todini_sign_in)
 
 
 def compose(path):
@@ -49,15 +49,15 @@ for project, spec in r.INVENTORY.items():
     assert all("@sha256:" in s["image"] for s in app["services"].values())
     for service in spec["images"]:
         assert app["services"][service]["image"] == pins[f"{project}.{service}"]
-    if project == "youdo":
+    if project == "todini":
         service = app["services"]["app"]
-        for key, value in youdo_sign_in.items():
+        for key, value in todini_sign_in.items():
             assert service["environment"][key] == value
 
         # Only the app should receive the Apple signing key.
-        assert app["secrets"]["apple-signin"]["file"] == "/opt/youdo/signing-key.p8"
+        assert app["secrets"]["apple-signin"]["file"] == "/opt/todini/secrets/apple-signin.p8"
         signing = next(item for item in service["secrets"] if item["source"] == "apple-signin")
-        assert service["environment"]["YOUDO_APPLE_PRIVATE_KEY_PATH"] == "/run/secrets/" + signing["target"]
+        assert service["environment"]["TODINI_APPLE_PRIVATE_KEY_PATH"] == "/run/secrets/" + signing["target"]
         assert all(item["source"] != "apple-signin" for item in app["services"]["db"].get("secrets", []))
     if "receiver" in spec:
         ip, port = spec["receiver"], spec["port"]

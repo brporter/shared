@@ -1,0 +1,83 @@
+name: todini
+x-log: &bounded
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "2"
+
+services:
+  app:
+    logging: *bounded
+    image: {{todini.app}}
+    restart: unless-stopped
+    stop_grace_period: 25s
+    environment:
+      TODINI_OTEL_ENABLED: ${TODINI_OTEL_ENABLED:-0}
+      TODINI_OTEL_ENVIRONMENT: production
+      TODINI_BROWSER_TELEMETRY: ${TODINI_BROWSER_TELEMETRY:-0}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://shell-collector:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      DATABASE_URL: postgres://todini:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/todini
+      TODINI_BASE_URL: ${TODINI_BASE_URL:-https://todini.app}
+      TODINI_IOS_APP_ID: ${TODINI_IOS_APP_ID:-}
+      TODINI_SYNC_METRICS: ${TODINI_SYNC_METRICS:-0}
+      TODINI_EMAIL_PROVIDER: ${TODINI_EMAIL_PROVIDER:-smtp2go}
+      TODINI_SHARE_FROM: ${TODINI_SHARE_FROM:-info@todini.app}
+      TODINI_SMTP2GO_API_KEY: ${TODINI_SMTP2GO_API_KEY:-}
+      TODINI_RESEND_API_KEY: ${TODINI_RESEND_API_KEY:-}
+      TODINI_MICROSOFT_CLIENT_ID: ${TODINI_MICROSOFT_CLIENT_ID:-}
+      TODINI_MICROSOFT_CLIENT_SECRET: ${TODINI_MICROSOFT_CLIENT_SECRET:-}
+      TODINI_MICROSOFT_IOS_CLIENT_ID: ${TODINI_MICROSOFT_IOS_CLIENT_ID:-}
+      TODINI_MICROSOFT_API_CLIENT_ID: ${TODINI_MICROSOFT_API_CLIENT_ID:?Set TODINI_MICROSOFT_API_CLIENT_ID}
+      TODINI_MICROSOFT_TENANT: ${TODINI_MICROSOFT_TENANT:-common}
+      TODINI_GOOGLE_CLIENT_ID: ${TODINI_GOOGLE_CLIENT_ID:-}
+      TODINI_GOOGLE_CLIENT_SECRET: ${TODINI_GOOGLE_CLIENT_SECRET:-}
+      TODINI_GOOGLE_IOS_CLIENT_ID: ${TODINI_GOOGLE_IOS_CLIENT_ID:-}
+      TODINI_APPLE_CLIENT_ID: ${TODINI_APPLE_CLIENT_ID:?Set TODINI_APPLE_CLIENT_ID}
+      TODINI_APPLE_CLIENT_SECRET: ${TODINI_APPLE_CLIENT_SECRET:-}
+      TODINI_APPLE_IOS_CLIENT_ID: ${TODINI_APPLE_IOS_CLIENT_ID:?Set TODINI_APPLE_IOS_CLIENT_ID}
+      TODINI_APPLE_IOS_CLIENT_SECRET: ${TODINI_APPLE_IOS_CLIENT_SECRET:-}
+      TODINI_APPLE_TEAM_ID: ${TODINI_APPLE_TEAM_ID:?Set TODINI_APPLE_TEAM_ID}
+      TODINI_APPLE_KEY_ID: ${TODINI_APPLE_KEY_ID:?Set TODINI_APPLE_KEY_ID}
+      TODINI_APPLE_PRIVATE_KEY_PATH: /run/secrets/apple-signin.p8
+    secrets:
+      - source: apple-signin
+        target: apple-signin.p8
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      default: {}
+      web:
+        aliases: [todini]
+      ingest: {}
+  db:
+    logging: *bounded
+    image: postgres:17@sha256:0af65001d05296a2ead57ac4a6412433d8913d1bb5d0c88435a7d1e1ee5cb04b
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: todini
+      POSTGRES_DB: todini
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U todini -d todini"]
+      interval: 30s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+      start_interval: 5s
+secrets:
+  apple-signin:
+    file: /opt/todini/secrets/apple-signin.p8
+
+volumes:
+  pgdata:
+networks:
+  web:
+    external: true
+  ingest:
+    external: true
+    name: shell-todini

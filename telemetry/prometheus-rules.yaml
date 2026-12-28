@@ -60,14 +60,14 @@ groups:
         annotations:
           summary: Collector RSS exceeded 300 MiB
       - alert: ShellApplicationSilent
-        expr: up{job=~"youdo|onebighead|pinvoyager|phosphor"} == 1 unless on(job) scrape_samples_scraped > 0
+        expr: up{job=~"todini|onebighead|pinvoyager|phosphor"} == 1 unless on(job) scrape_samples_scraped > 0
         for: 5m
         labels:
           severity: warning
         annotations:
           summary: 'No application samples for {{ $labels.job }}'
       - alert: ShellApplicationSeriesBudget
-        expr: scrape_samples_scraped{job=~"youdo|onebighead|pinvoyager|phosphor"} > 7500
+        expr: scrape_samples_scraped{job=~"todini|onebighead|pinvoyager|phosphor"} > 7500
         for: 5m
         labels:
           severity: warning
