@@ -29,8 +29,7 @@
     "images": {
       "app": {
         "repository": "ghcr.io/brporter/todini",
-        "probe": "https://todini.app/ready",
-        "archive": "ghcr.io/brporter/youdo@sha256:bb751fb8000ae6dfbfd4009a8cc7ca8c9a268286ca67e9d77ff5ab9f8fa78102"
+        "probe": "https://todini.app/ready"
       }
     },
     "database": "db",
