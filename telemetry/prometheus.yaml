@@ -4,7 +4,7 @@ global:
 rule_files:
   - /etc/prometheus/rules.yaml
 scrape_configs:
-  - job_name: youdo
+  - job_name: todini
     static_configs:
       - targets: ["collector:8889"]
   - job_name: collector

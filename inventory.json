@@ -21,19 +21,20 @@
       "edge"
     ]
   },
-  "youdo": {
+  "todini": {
     "services": [
       "app",
       "db"
     ],
     "images": {
       "app": {
-        "repository": "ghcr.io/brporter/youdo",
-        "probe": "https://getyoudo.com/ready"
+        "repository": "ghcr.io/brporter/todini",
+        "probe": "https://todini.app/ready",
+        "archive": "ghcr.io/brporter/youdo@sha256:bb751fb8000ae6dfbfd4009a8cc7ca8c9a268286ca67e9d77ff5ab9f8fa78102"
       }
     },
     "database": "db",
-    "network": "shell-youdo",
+    "network": "shell-todini",
     "receiver": "172.31.241.2",
     "port": 8889
   },

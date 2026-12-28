@@ -17,7 +17,7 @@ services:
     volumes:
       - ./collector.yaml:/etc/otelcol-contrib/config.yaml:ro
     networks:
-      youdo:
+      todini:
         aliases: [shell-collector]
         ipv4_address: 172.31.241.2
       onebighead:
@@ -116,8 +116,8 @@ volumes:
 
 networks:
   egress: {}
-  youdo:
-    name: shell-youdo
+  todini:
+    name: shell-todini
     internal: true
     ipam:
       config:

@@ -5,7 +5,7 @@
 ## Shared telemetry cutover on 15 December 2026
 
 [Shared](../telemetry/README.md) now owns Grafana, Prometheus, Tempo,
-the collector and host sampling. The retired YouDo gate accounts for the
+the collector and host sampling. The retired Todini gate accounts for the
 change from 20 to 19 containers. All four applications send private metrics.
 Caddy uses P-384 for all 11 active hostnames. This supersedes the initial
 release details below, including T10.
@@ -49,13 +49,13 @@ routes and mounts. PostgreSQL remains on four independent clusters.
   seconds for graceful shutdown and Docker allows 45. The public metrics
   endpoint returns 404. One startup probe returned 502 during replacement,
   then succeeded on retry.
-- YouDo runs the CI image from `72622e3`. Its matching telemetry bundle
+- Todini runs the CI image from `72622e3`. Its matching telemetry bundle
   was verified against the deployed files. All five Prometheus targets
   reported up. Dashboard denial for anonymous requests returned 401.
   The optional hidden-tab trial remains off.
 - The journal budget took effect on restart. The journal reported 1,006.8
   MiB immediately afterward. No explicit vacuum was run. Docker log budgets
-  are 10 MiB × 2 for the general services and 5 MiB × 2 for YouDo telemetry.
+  are 10 MiB × 2 for the general services and 5 MiB × 2 for Todini telemetry.
 - A separate workstation rehearsal used 50 queued photos with one worker,
   including a 100 MP JPEG. The measured batch took 28.74 seconds. This does
   not establish production peak memory or end-to-end upload latency.
@@ -80,7 +80,7 @@ The production record above supersedes their candidate status.
   every minute, rotates files at UTC midnight, and polls Redis about hourly.
   Workstation sleep or disconnection can leave gaps. Mark the deployment,
   maintenance, and photo import windows before comparing results.
-- T01 recorded running image IDs and registry digests. YouDo's Collector
+- T01 recorded running image IDs and registry digests. Todini's Collector
   (384 MiB) and Grafana (1 GiB) limits account for the Compose drift. The
   reconciled file has the same SHA-256 as the live file. The installed
   metrics timer and service also matched the release sources. The matching
@@ -88,7 +88,7 @@ The production record above supersedes their candidate status.
 - The OneBigHead Linux image started and ran the EF bundle twice. The
   disposable PostgreSQL restore matched seven migration records, a fixture
   row digest, and an identity sequence. The visible backups for OneBigHead and
-  YouDo establish local file presence. Verify off-host recovery for all four
+  Todini establish local file presence. Verify off-host recovery for all four
   databases and their associated data before booking a database recreation.
   The encrypted backup tool also passed a disposable checksum, role archive,
   and PostgreSQL restore rehearsal. The off-host repository and recipient
@@ -129,7 +129,7 @@ each comparable window.
 | Shared VM configuration and operations | `shell-efficiency/operations` |
 | OneBigHead | `shell-efficiency/onebighead` |
 | Pinvoyager | `shell-efficiency/pinvoyager` |
-| YouDo | `shell-efficiency/youdo` |
+| Todini | `shell-efficiency/todini` |
 | Phosphor | `shell-efficiency/phosphor` |
 | Bryanporter.com | `shell-efficiency/bryanporter` |
 | RAGBRAI | `shell-efficiency/ragbrai` |
@@ -144,16 +144,16 @@ separate work. Review by comparing each branch with its `origin/main`.
 | --- | --- | --- |
 | T01 release control | All six app and static services accept a pinned image and a Watchtower opt-out. OneBigHead manual builds publish a SHA tag by default. | Pin the running digest and disable Watchtower for the selected service before publishing a candidate. Pair Pinvoyager API and web digests. Record the old and new digests and rehearse rollback. |
 | T02 probes | Four PostgreSQL configurations passed cold and existing-data startup checks in Docker. Slow initialization reproduced an early Unix socket response. The loopback TCP probes kept the containers in startup until the final listener was available. Pinvoyager has 60-second API and web health checks. The nginx fixture showed a quiet loopback probe, a logged external probe, SPA fallback, and a missing-asset 404. | Verify failure detection and Pinvoyager `/ready` in a release rehearsal. Measure health event counts, DB sessions, CPU, and log bytes. |
-| T03 disk | Seven Compose projects have bounded 10 MiB × 2 JSON logs for their general services. YouDo telemetry keeps 5 MiB × 2. A disposable container rotated logs and served the retained tail. The journald drop-in is staged. Pinvoyager estimates in-flight and durable pending writes and returns a retryable 507 before staging when space is insufficient. | Confirm forwarding, rotate with planned service recreations, and repeat the disk test with a maximum-size import. |
+| T03 disk | Seven Compose projects have bounded 10 MiB × 2 JSON logs for their general services. Todini telemetry keeps 5 MiB × 2. A disposable container rotated logs and served the retained tail. The journald drop-in is staged. Pinvoyager estimates in-flight and durable pending writes and returns a retryable 507 before staging when space is insufficient. | Confirm forwarding, rotate with planned service recreations, and repeat the disk test with a maximum-size import. |
 | T04 orphan discovery | Minute maintenance and hourly discovery are separate changes. Discovery batches up to 256 hashes, queries references, and repeats the check under lock before each removal. The healthy fixtures used 4 queries for 1,924 paths and 40 for 20,000 paths, with zero locked rechecks. Tests cover adoption after the batch read, symlinks, SQL failure, shared hashes, and stale versus recent files. | Roll out cadence before batching and compare scans, locked checks, scheduled deletions, and foreground latency against the probe baseline. |
 | T05 conversions | The Pinvoyager VM candidate allows one conversion at a time. Recovery and live uploads now share one in-process claim per photo. The workstation Release rehearsal used one worker and captured 54 resize and encode measurements across JPEG, HEIC, and transparent PNG inputs. Three measured batches of three 12–24 MP photos took 2.38–2.49 seconds each. | Verify host peak memory with legal maximum-size inputs and queue age through a 50-photo import. Queue depth, byte-budget trials, pool limits, and precompression depend on those measurements. |
 | T06 Linux publish | The matched portable and Linux x64 publish directories measured 454 MiB and 28 MiB before adding the same frontend, seeds, and EF bundle. Both Docker builds used the same base image. Local Docker-reported image size fell from 322 MB to 176 MB. The runtime image retains the EF bundle. Linux x64 codec tests found a missing fontconfig dependency. The fixed review image resolves Skia's native dependencies and all 26 Linux codec tests passed with fontconfig installed. | Rehearse migration from the current production revision before release. Keep the manual bundle until a separate delivery rehearsal succeeds. |
 | T07 OneBigHead | Eight pending bulk jobs and one worker. Collection-scoped admissions are atomic within the workspace. Full queues return 503 with retry guidance. Shutdown drains within the host deadline. Image uploads share one pre-binding permit and one original-byte buffer. Bulk enqueue bodies are capped at 2 MiB. Skia probes sizes before allocation and samples supported large formats. A Release publish property selects the workstation GC experiment. Backend and frontend suites met 100% coverage thresholds. | Compare GC and checkout waits under matched load. Treat EF query tuning as conditional on profiles. |
-| T08 YouDo sync | Opt-in browser telemetry counts visible and hidden scheduled wakes, reads, and unchanged results. A default-off build switch backs off only clean hidden personal reads after an unchanged result. Visible recovery, hidden edits, and shared-list revocation passed the fixture checks. Web coverage passed at 100% for lines and functions. | Use observed empty reads and the product's revocation target to decide whether to enable the switch. |
+| T08 Todini sync | Opt-in browser telemetry counts visible and hidden scheduled wakes, reads, and unchanged results. A default-off build switch backs off only clean hidden personal reads after an unchanged result. Visible recovery, hidden edits, and shared-list revocation passed the fixture checks. Web coverage passed at 100% for lines and functions. | Use observed empty reads and the product's revocation target to decide whether to enable the switch. |
 | T09 observability | Three component self-scrapes use 60 seconds. Application and container scrapes use 15 seconds. Collector error counts use a four-minute query window. Private Prometheus rules warn on 6,000 active series and failed scrapes. Pinned promtool and all six dashboard smoke tests passed, including request lookup, revocation, and exporter outage behavior. | Measure real sample rate, series count, retained trace lookup, and cold-start and query memory. Keep the dashboard continuously available pending an operator decision. |
-| T10 telemetry access | Use the private operator capacity report for cross-project data. Pinvoyager and OneBigHead support optional metrics-only HTTP/protobuf exports. OneBigHead has no public production scrape route. Receiver settings default to unset. | Keep new series out of YouDo. Connecting a producer requires an independently authorized private receiver. |
+| T10 telemetry access | Use the private operator capacity report for cross-project data. Pinvoyager and OneBigHead support optional metrics-only HTTP/protobuf exports. OneBigHead has no public production scrape route. Receiver settings default to unset. | Keep new series out of Todini. Connecting a producer requires an independently authorized private receiver. |
 | T11 PostgreSQL | Keep four clusters. All four Compose database role names currently have bootstrap privileges. Phosphor's pgx default is at least four connections and uses the available CPU count if higher. | Measure pool waits and verify runtime roles. Trial independent tuning first. A shared cluster has no demonstrated capacity benefit at the required threshold and is out of this release. |
-| T12 remaining services | Redis baseline collection is running. Redis references in the current Phosphor checkout are historical. No current deployment manifest or systemd unit in the checked paths references it, and it has no host port mapping. Public smoke checks returned 200 for OneBigHead health, Pinvoyager readiness, YouDo readiness, RAGBRAI JSON, the personal homepage, and Phosphor HTTPS. Anonymous dashboard access was denied. | Verify Redis dependency history, persistence recovery, and a relay reconnect within the observation window. Both static images passed local HTTP and cache checks. Phosphor's synthetic relay kept the same SSH host key after recreation. Keep the current static hosting and edge topology. |
+| T12 remaining services | Redis baseline collection is running. Redis references in the current Phosphor checkout are historical. No current deployment manifest or systemd unit in the checked paths references it, and it has no host port mapping. Public smoke checks returned 200 for OneBigHead health, Pinvoyager readiness, Todini readiness, RAGBRAI JSON, the personal homepage, and Phosphor HTTPS. Anonymous dashboard access was denied. | Verify Redis dependency history, persistence recovery, and a relay reconnect within the observation window. Both static images passed local HTTP and cache checks. Phosphor's synthetic relay kept the same SSH host key after recreation. Keep the current static hosting and edge topology. |
 | T13 capacity | Compare against the 2 vCPU host and the 1 GiB busy-memory target. | Record seven matched post-release days, joint cold starts, largest photo bursts, and independent recovery. |
 
 ## Release order
